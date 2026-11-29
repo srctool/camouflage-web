@@ -11,4 +11,6 @@ export default {
   ],
   // The workspace packages ship TypeScript sources under the `source` condition and JavaScript under `default`.
   transpilePackages: [],
+  // The scenarios and demo icons live at the repository's root.
+  experimental: { externalDir: true },
 };

@@ -44,6 +44,9 @@ describe.each(SKINS)("camo-button under %s", (skin) => {
        <camo-button id="ghost" text="b" appearance="ghost"></camo-button>
        <camo-button id="error" text="c" tone="error"></camo-button>`,
     );
+    // Fluent shows hover with another token: a pointer left by an earlier test must not be over one of these.
+    await userEvent.unhover(root.querySelector("#ghost")!);
+    await expect.poll(() => root.querySelector("#ghost:hover")).toBeNull();
     const solid = background(root.querySelector("#solid")!);
     expect(solid).not.toBe("rgba(0, 0, 0, 0)");
     expect(background(root.querySelector("#ghost")!)).toBe("rgba(0, 0, 0, 0)");

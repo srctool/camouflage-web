@@ -58,6 +58,28 @@ export class CamoProvider extends LitElement {
     :host {
       display: contents;
     }
+    /*
+     * What CSS can tell by itself, so a server-rendered page already has it: a mouse or trackpad (controls of a pointer's
+     * density) and a backdrop that may be blurred. The client's measurement, written on the element, overrides these.
+     */
+    @media (pointer: fine) and (hover: hover) {
+      :host {
+        --camo-input-pointer: 1;
+      }
+    }
+    :host([input="pointer"]) {
+      --camo-input-pointer: 1;
+    }
+    :host([input="touch"]) {
+      --camo-input-pointer: 0;
+    }
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      @media not (prefers-reduced-transparency: reduce) {
+        :host {
+          --camo-blur-supported: 1;
+        }
+      }
+    }
     /* A skin with densities reads this one variable; being CSS, it is right in server-rendered HTML. */
     :host([density="xs"]) {
       --camo-density-control: 24px;

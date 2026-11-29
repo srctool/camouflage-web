@@ -1,3 +1,4 @@
+import { provideGroup } from "../behavior/group.ts";
 import { css, html, nothing } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { applyAria } from "../behavior/aria.ts";
@@ -5,7 +6,7 @@ import { CamoControl } from "../behavior/control.ts";
 import type { ControlValue } from "../behavior/control.ts";
 import { RovingTabindexController } from "../behavior/roving.ts";
 import type { GroupOrientation } from "../skin/types.ts";
-import type { CamoRadio } from "./radio.ts";
+import { CamoRadio } from "./radio.ts";
 import { RADIO_PICK } from "./radio.ts";
 
 /**
@@ -81,6 +82,12 @@ export class CamoRadioGroup extends CamoControl {
 
   constructor() {
     super();
+    provideGroup(this, (child) => {
+      if (!(child instanceof CamoRadio)) return;
+      child.checked = child.value === this.value;
+      child.disabled = child.hasAttribute("disabled") || this.isDisabled;
+      child.invalid = this.error !== null;
+    });
     this.value = "";
     this.label = null;
     this.orientation = "vertical";

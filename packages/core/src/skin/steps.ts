@@ -353,6 +353,9 @@ export const progressStepsBase: Base<StepState, StepSlots, StepStyle> = {
       flex: 1 1 auto;
       background: var(--st-connector);
     }
+    :host(:last-child) .connector {
+      display: none;
+    }
     .h .connector {
       block-size: var(--st-line);
       min-inline-size: 8px;
@@ -423,7 +426,7 @@ export const progressStepsBase: Base<StepState, StepSlots, StepStyle> = {
           : nothing;
     return html`<div class="step ${state.orientation === "horizontal" ? "h" : "v"}" part="step" style=${vars}>
       <div class="track">
-        <span class="marker" part="marker">${marker}</span>${state.last ? nothing : html`<span class="connector" part="connector"></span>`}
+        <span class="marker" part="marker">${marker}</span><span class="connector" part="connector"></span>
       </div>
       <div class="text">
         <span class="label" part="label">${state.label}</span>

@@ -6,4 +6,6 @@ export default {
   ],
   exclude: ["**/*.d.ts"],
   litelement: true,
+  // The analyzer would otherwise write its output path into the root package.json on every run.
+  packagejson: false,
 };

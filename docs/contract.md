@@ -44,8 +44,8 @@ class, or an enum value out of its type, and the test fails by name.
 | File                               | For                                                                                                                                                       |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/core/src/elements.ts`    | `HTMLElementTagNameMap` and `HTMLElementEventMap` (`document.createElement("camo-button")`, `addEventListener("camo-close")`), loaded with the main entry |
-| `packages/core/typings/react.d.ts` | JSX for React 19: `import "@srctool/camouflage-core/react"`                                                                                               |
-| `packages/core/typings/vue.d.ts`   | Vue's `GlobalComponents`, with typed props and events: `import "@srctool/camouflage-core/vue"`                                                            |
+| `packages/core/typings/react.d.ts` | JSX for React 19: `import type {} from "@srctool/camouflage-core/react"`                                                                                  |
+| `packages/core/typings/vue.d.ts`   | Vue's `GlobalComponents`, with typed props and events: `import type {} from "@srctool/camouflage-core/vue"`                                               |
 
 CI runs `pnpm typings:check`, which fails when a committed file is out of date. `tests/node/typings.test.ts` compiles a DOM, a
 React and a Vue consumer (`tests/fixtures/consumers`) and checks that a wrong value (a tone that does not exist) is an error.

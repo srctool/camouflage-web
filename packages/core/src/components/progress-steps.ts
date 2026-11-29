@@ -1,3 +1,4 @@
+import { GroupOrder, joinGroup, provideGroup } from "../behavior/group.ts";
 import { LitElement, css, html, isServer } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { attachActivation } from "../behavior/activation.ts";
@@ -62,6 +63,8 @@ export class CamoStep extends LitElement {
   readonly #cx: CamouflageController = new CamouflageController(this);
   readonly #press: PressController = new PressController(this, () => !this.clickable);
 
+  readonly #group: () => void = joinGroup(this);
+
   constructor() {
     super();
     this.label = "";
@@ -81,6 +84,7 @@ export class CamoStep extends LitElement {
   }
 
   override willUpdate(changed: PropertyValues<this>): void {
+    this.#group();
     void changed;
     const status = this.resolved;
     const label = `${TEXTS.step} ${this.index + 1} of ${this.count}, ${this.label}, ${TEXTS[status]}`;
@@ -175,8 +179,24 @@ export class CamoProgressSteps extends LitElement {
     wrap: false,
   });
 
+  readonly #order = new GroupOrder();
+
   constructor() {
     super();
+    provideGroup(this, (child) => {
+      if (!(child instanceof CamoStep)) return;
+      // The browser knows the whole row (#sync); a server counts the steps as it meets them.
+      child.index = isServer
+        ? this.#order.indexOf(child)
+        : Math.max(this.#steps().indexOf(child), 0);
+      child.orientation = this.orientation;
+      child.status =
+        child.index < this.current
+          ? "complete"
+          : child.index === this.current
+            ? "current"
+            : "upcoming";
+    });
     this.current = 0;
     this.orientation = "horizontal";
     this.label = "Progress";

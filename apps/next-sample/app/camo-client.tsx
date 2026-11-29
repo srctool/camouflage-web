@@ -14,6 +14,11 @@ export function CamoClient(): null {
       // its skin registered, or it renders differently from the server and hydration fails.
       await import("@srctool/camouflage-skin-minimal/register");
       await import("@srctool/camouflage-skin-cupertino/register");
+      await import("@srctool/camouflage-skin-material/register");
+      await import("@srctool/camouflage-skin-fluent/register");
+      await import("@srctool/camouflage-skin-carbon/register");
+      (await import("../../../scenarios/icons")).registerDemoIcons();
+      await import("@srctool/camouflage-charts/define");
       await import("@srctool/camouflage-core/define");
     })();
   }, []);

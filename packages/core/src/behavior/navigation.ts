@@ -1,4 +1,5 @@
-import type { ReactiveController, ReactiveControllerHost } from "lit";
+import type { ReactiveController, ReactiveControllerHost, ReactiveElement } from "lit";
+import { provideGroup } from "./group.ts";
 import { RovingTabindexController } from "./roving.ts";
 import type { CamoBeforeChangeDetail } from "./control.ts";
 import type { NavPlacement } from "../skin/types.ts";
@@ -34,6 +35,9 @@ export class NavigationController implements ReactiveController {
     this.#host = host;
     this.#placement = placement;
     host.addController(this);
+    provideGroup(host as unknown as ReactiveElement, (child) => {
+      if ("placement" in child) this.#apply(child as unknown as NavItemLike);
+    });
     this.#roving = new RovingTabindexController(host, {
       items: () => this.items(),
       orientation: placement === "bar" ? "horizontal" : "vertical",
@@ -54,14 +58,17 @@ export class NavigationController implements ReactiveController {
     return [...this.#host.querySelectorAll<NavItemLike>("camo-nav-item")];
   }
 
+  // What the chrome decides for an item, applied by the item as it renders and by `sync`.
+  #apply(item: NavItemLike): void {
+    item.placement = this.#placement;
+    item.selected = item.value === this.#host.value;
+    item.disabled = item.hasAttribute("disabled") || this.#host.disabled === true;
+  }
+
   /** Puts the items' state in line with `value`; call it after every update and when the items change. */
   sync(): void {
     const items = this.items();
-    for (const item of items) {
-      item.placement = this.#placement;
-      item.selected = item.value === this.#host.value;
-      item.disabled = item.hasAttribute("disabled") || this.#host.disabled === true;
-    }
+    for (const item of items) this.#apply(item);
     const at = items.findIndex((i) => i.selected && !i.disabled);
     this.#roving.setActive(at >= 0 ? at : 0);
     this.#roving.update();

@@ -665,7 +665,8 @@ describe.each(SKINS)("camo-progress-steps under %s", (skin) => {
     );
     const connector = inner(stepEls[0]!, ".connector").getBoundingClientRect();
     expect(connector.height).toBeGreaterThan(connector.width);
-    expect(inner(stepEls[3]!, ".connector")).toBeNull(); // the last has none
+    // The last has none to show: it is hidden by its place, which a server knows too.
+    expect(getComputedStyle(inner(stepEls[3]!, ".connector")).display).toBe("none");
   });
 
   it("makes only clickable steps buttons, with one Tab stop and arrows between them", async () => {

@@ -33,12 +33,15 @@ jobs:
       - run: pnpm lint
       - run: pnpm themes:check
       - run: pnpm typings:check
+      - run: pnpm api-docs:check
       - run: pnpm layers
       - run: pnpm skins
       - run: pnpm side-effects
       - run: pnpm test
       # Fails when an entry is over its gzip budget (tools/size-budget.mjs).
       - run: pnpm size
+      # One component, bundled by Vite and by webpack, ships itself and not the library.
+      - run: pnpm tree-shaking
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -71,4 +74,28 @@ jobs:
           path: |
             apps/storybook/e2e/screenshots
             apps/storybook/test-results
+          if-no-files-found: ignore
+
+  # Server rendering and hydration: every scenario in the plain Node sample, one of every component in Next.js.
+  server-rendering:
+    name: Server rendering (Node and Next.js)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm build
+      - run: pnpm --filter ./apps/ssr-sample build
+      - run: pnpm --filter ./apps/ssr-sample e2e
+      - run: pnpm --filter ./apps/next-sample build
+      - run: pnpm --filter ./apps/next-sample e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: server-rendering-failures
+          path: apps/*/test-results
           if-no-files-found: ignore
