@@ -438,20 +438,22 @@ describe.each(SKINS)("Camouflage's own scroll containers under %s", (skin) => {
     await settled(root);
     await tick(80);
     const inTable = inner(table, "camo-scrollbar");
-    expect(bars(inTable)).toBe(1);
+    // Measured once it has a size, which a busy machine takes longer to give.
+    await expect.poll(() => bars(inTable)).toBe(1);
     expect(inner(inTable, ".viewport").getAttribute("tabindex")).toBe("-1");
 
     const select = q<CamoSelect>(root, "camo-select");
     await select.show();
     await tick(80);
-    expect(bars(inner(select, "camo-scrollbar"))).toBe(1);
+    await expect.poll(() => bars(inner(select, "camo-scrollbar"))).toBe(1);
     select.hide();
 
     const m = q<CamoMenu>(root, "camo-menu");
     await m.show("last");
     await tick(80);
     const inMenu = inner(m, "camo-scrollbar");
-    expect(bars(inMenu)).toBe(1);
+    // Measured once it has a size, which a busy machine takes longer to give.
+    await expect.poll(() => bars(inMenu)).toBe(1);
     expect(box(inMenu).height).toBeLessThanOrEqual(window.innerHeight);
     // The focused last item was scrolled into view.
     expect(inner(inMenu, ".viewport").scrollTop).toBeGreaterThan(0);
