@@ -1,7 +1,11 @@
+import type { CamoSpeedSearchMode } from "../skin/types.ts";
 import { LitElement, css, html, nothing } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { applyAria } from "../behavior/aria.ts";
+import { camoMatch } from "../behavior/matcher.ts";
+import type { CamoMatchRanges } from "../behavior/matcher.ts";
+import { SpeedSearch, speedModeOf } from "../behavior/speed-search.ts";
 import { CamouflageController } from "../controller.ts";
 import { resolveIcon } from "../icons.ts";
 import type { IconArtwork } from "../skin/types.ts";
@@ -35,6 +39,9 @@ export interface CamoLoadChildrenDetail {
  * right-to-left Left and Right swap. Stale keys are ignored. Give it a height if the tree is long.
  *
  * @tagname camo-tree
+ * @attr {"filter"|"jump"} speed-search - Typing searches the labels: `filter` (or empty) keeps matches and the way to
+ *   them, `jump` moves to them. Up and Down go between matches and Escape clears.
+ * @fires {CustomEvent<CamoSearchChangeDetail>} camo-search-change - The searched text changed.
  * @attr {string} caption - Names the tree for screen readers (required).
  * @attr {boolean} multi-select - Any number of nodes can be selected; a click or Space toggles.
  * @fires {CustomEvent<CamoKeysDetail>} camo-expanded-change - A node expanded or collapsed.
@@ -49,9 +56,14 @@ export class CamoTree extends LitElement {
     expanded: { attribute: false },
     selected: { attribute: false },
     focused: { state: true },
+    speedSearch: { type: String, attribute: "speed-search" },
   };
 
   static override styles: CSSResult = css`
+    :host {
+      display: block;
+      position: relative;
+    }
     ul {
       margin: 0;
       padding: 0;
@@ -72,6 +84,11 @@ export class CamoTree extends LitElement {
   declare expanded: Iterable<string>;
   declare selected: Iterable<string>;
   declare protected focused: string | null;
+  /** `filter` (or empty) or `jump`: typing searches the labels instead of jumping by first letters. */
+  declare speedSearch: CamoSpeedSearchMode | "" | null;
+
+  readonly #search = new SpeedSearch(this);
+  #matches = new Map<string, CamoMatchRanges>();
 
   readonly #internals: ElementInternals = this.attachInternals();
   readonly #cx: CamouflageController = new CamouflageController(this);
@@ -87,6 +104,8 @@ export class CamoTree extends LitElement {
     this.expanded = new Set();
     this.selected = new Set();
     this.focused = null;
+    this.speedSearch = null;
+    this.addEventListener("focusout", this.#onLeave);
     this.addEventListener("click", this.#onClick);
     this.addEventListener("keydown", this.#onKey);
   }
@@ -100,7 +119,90 @@ export class CamoTree extends LitElement {
   }
 
   #rows(): TreeRow[] {
-    return flattenTree(this.nodes, this.#exp());
+    this.#matches = new Map();
+    const query = this.#search.query;
+    if (query === "" || speedModeOf(this.speedSearch) === null)
+      return flattenTree(this.nodes, this.#exp());
+    const open = new Set<string>();
+    const matched = (node: CamoTreeNode): boolean => {
+      const match = camoMatch(query, node.label);
+      if (match !== null) this.#matches.set(node.key, match.ranges);
+      return match !== null;
+    };
+    if (speedModeOf(this.speedSearch) === "jump") {
+      const rows = flattenTree(this.nodes, this.#exp());
+      for (const row of rows) matched(row.node);
+      return rows;
+    }
+    // Filtering looks through the whole tree and keeps the way down to each match, open.
+    const prune = (nodes: readonly CamoTreeNode[]): CamoTreeNode[] =>
+      nodes.flatMap((node) => {
+        const children = prune(node.children ?? []);
+        if (!matched(node) && children.length === 0) return [];
+        if (children.length === 0) return [{ ...node, children: [] }];
+        open.add(node.key);
+        return [{ ...node, children }];
+      });
+    return flattenTree(prune(this.nodes), open);
+  }
+
+  // Leaving the tree ends the search.
+  readonly #onLeave = (event: FocusEvent): void => {
+    const next = event.relatedTarget;
+    if (next === null || (next !== this && !this.renderRoot.contains(next as Node)))
+      queueMicrotask(() => {
+        if (!this.matches(":focus-within")) this.#search.set("");
+      });
+  };
+
+  #onSearch(event: KeyboardEvent, row: TreeRow): boolean {
+    const mode = speedModeOf(this.speedSearch);
+    if (mode === null) return false;
+    const active = this.#search.query !== "";
+    if (active && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      const rows = this.#rows();
+      const hits = rows.filter((r) => this.#matches.has(r.node.key));
+      const at = rows.findIndex((r) => r.node.key === row.node.key);
+      const hit =
+        event.key === "ArrowDown"
+          ? hits.find((r) => rows.indexOf(r) > at)
+          : hits.findLast((r) => rows.indexOf(r) < at);
+      this.#focus(hit?.node.key);
+      event.preventDefault();
+      return true;
+    }
+    const had = this.#search.query;
+    if (!this.#search.key(event)) return false;
+    // Clearing keeps the place: the way to the focused node stays open.
+    if (this.#search.query === "") {
+      if (had !== "") this.#reveal(row.node.key);
+      this.#focus(row.node.key);
+      return true;
+    }
+    const rows = this.#rows();
+    const at = Math.max(
+      rows.findIndex((r) => r.node.key === row.node.key),
+      0,
+    );
+    const ordered = [...rows.slice(at), ...rows.slice(0, at)];
+    const hit = ordered.find((r) => this.#matches.has(r.node.key));
+    // The focused row may be filtered away: keep focus in the tree.
+    this.#focus(hit?.node.key ?? rows[0]?.node.key ?? row.node.key);
+    return true;
+  }
+
+  // Opens the ancestors of a node.
+  #reveal(key: string): void {
+    const path = (nodes: readonly CamoTreeNode[]): string[] | null => {
+      for (const node of nodes) {
+        if (node.key === key) return [];
+        const below = path(node.children ?? []);
+        if (below !== null) return [node.key, ...below];
+      }
+      return null;
+    };
+    const way = path(this.nodes) ?? [];
+    if (way.some((k) => !this.#exp().has(k))) this.#setExpanded(new Set([...this.#exp(), ...way]));
   }
 
   #setExpanded(keys: Set<string>): void {
@@ -195,6 +297,7 @@ export class CamoTree extends LitElement {
     const at = rows.findIndex((r) => r.node.key === this.#rowOf(event)?.node.key);
     if (at < 0) return;
     const row = rows[at]!;
+    if (this.#onSearch(event, row)) return;
     const rtl = getComputedStyle(this).direction === "rtl";
     const forward = rtl ? "ArrowLeft" : "ArrowRight";
     const back = rtl ? "ArrowRight" : "ArrowLeft";
@@ -302,6 +405,7 @@ export class CamoTree extends LitElement {
                         selected,
                         label: row.node.label,
                         icon: this.#icon(row),
+                        matches: this.#matches.get(row.node.key) ?? [],
                       },
                       slots: NO_SLOTS,
                       theme: tokens,
@@ -312,6 +416,7 @@ export class CamoTree extends LitElement {
             </li>`;
           },
         )}
-      </ul>`;
+      </ul>
+      ${speedModeOf(this.speedSearch) === null ? nothing : this.#search.overlay(this.#matches.size)}`;
   }
 }

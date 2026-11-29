@@ -1,3 +1,4 @@
+import { joinGroup, provideGroup } from "../behavior/group.ts";
 import { LitElement, css, html, isServer } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { attachActivation } from "../behavior/activation.ts";
@@ -72,6 +73,8 @@ export class CamoGroupButton extends LitElement {
   readonly #cx: CamouflageController = new CamouflageController(this);
   readonly #press: PressController = new PressController(this, () => this.disabled);
 
+  readonly #group: () => void = joinGroup(this);
+
   constructor() {
     super();
     this.text = null;
@@ -90,6 +93,7 @@ export class CamoGroupButton extends LitElement {
   }
 
   override willUpdate(changed: PropertyValues<this>): void {
+    this.#group();
     void changed;
     applyAria(this, this.#internals, {
       role: "button",
@@ -170,6 +174,16 @@ export class CamoButtonGroup extends LitElement {
 
   constructor() {
     super();
+    provideGroup(this, (child) => {
+      if (!(child instanceof CamoGroupButton)) return;
+      child.connected = !this.spaced;
+      child.appearance =
+        this.appearance ??
+        this.#cx.skin?.buttonGroup.defaults(tokens).defaultAppearance ??
+        "outline";
+      child.tone = this.tone;
+      child.disabled = child.hasAttribute("disabled") || this.disabled;
+    });
     this.spaced = false;
     this.appearance = null;
     this.tone = "default";

@@ -1,3 +1,4 @@
+import { joinGroup, provideGroup } from "../behavior/group.ts";
 import { LitElement, html, isServer } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { attachActivation } from "../behavior/activation.ts";
@@ -58,6 +59,8 @@ export class CamoSegment extends LitElement {
   readonly #cx: CamouflageController = new CamouflageController(this);
   readonly #press: PressController = new PressController(this, () => this.disabled);
 
+  readonly #group: () => void = joinGroup(this);
+
   constructor() {
     super();
     this.value = "";
@@ -77,6 +80,7 @@ export class CamoSegment extends LitElement {
   }
 
   override willUpdate(changed: PropertyValues<this>): void {
+    this.#group();
     void changed;
     const name = this.contentDescription ?? nameOf(this.label, this);
     applyAria(this, this.#internals, {
@@ -155,6 +159,12 @@ export class CamoSegmentedControl extends CamoControl {
 
   constructor() {
     super();
+    provideGroup(this, (child) => {
+      if (!(child instanceof CamoSegment)) return;
+      child.selected = this.#isOn(child);
+      child.multiple = this.multiple;
+      child.disabled = child.hasAttribute("disabled") || this.isDisabled;
+    });
     this.value = "";
     this.values = [];
     this.multiple = false;

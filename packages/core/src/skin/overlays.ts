@@ -1,3 +1,4 @@
+import { highlighted } from "./highlight.ts";
 import { themedScrollbar } from "../style.ts";
 // The shared drawing of the W4 overlays and the bar: bottom sheet, menu and its items, tooltip, top bar. The overlay
 // frame (the native `<dialog>` or `popover`, the scrim, positioning, focus, keys) is core's; the renderer draws what is
@@ -195,6 +196,10 @@ export const menuBase: Base<MenuState, MenuSlots, MenuStyle> = {
       color: var(--camo-color-on-surface);
       --camo-icon-size: var(--m-icon);
     }
+    /* A menu taller than the window scrolls. */
+    .menu > camo-scrollbar {
+      max-block-size: calc(100vh - 2 * var(--m-padding) - 16px);
+    }
     slot {
       display: contents;
     }
@@ -207,7 +212,7 @@ export const menuBase: Base<MenuState, MenuSlots, MenuStyle> = {
       `--m-icon: ${style.iconSize}`,
     ].join("; ");
     return skin.surfaceTreatment.decorate({
-      child: html`<div class="menu" role="menu" part="menu" style=${vars}><slot name=${slots.entries}></slot></div>`,
+      child: html`<div class="menu" role="menu" part="menu" style=${vars}><camo-scrollbar embedded><slot name=${slots.entries}></slot></camo-scrollbar></div>`,
       color: theme.colors.surfaceContainer,
       shape: style.shape,
       elevation: style.elevation,
@@ -321,7 +326,7 @@ export const menuItemBase: Base<MenuItemState, MenuItemSlots, MenuItemStyle> = {
     return html`<div class="i" part="item" style=${vars}>
       ${tick("leading")}
       <span class="lead"><slot name=${slots["leading-icon"]}></slot></span>
-      <span class="text">${state.text}</span>
+      <span class="text">${highlighted(state.text, state.matches)}</span>
       <span class="trail">${state.trailingText}</span>
       ${tick("trailing")}
       ${

@@ -12,9 +12,13 @@ const CSS = `
  * The document around a rendered body, as plain strings: a Lit template is parsed inside a `<template>` element, which
  * drops `<html>`, `<head>` and `<body>`, so the page shell is not a template.
  */
-export function documentShell(title: string, script: boolean): { head: string; tail: string } {
+export function documentShell(
+  title: string,
+  script: boolean,
+  src: string,
+): { head: string; tail: string } {
   return {
     head: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${CSS}</style></head><body>`,
-    tail: `${script ? '<script type="module" src="/client.js"></script>' : ""}</body></html>`,
+    tail: `${script ? `<script type="module" src="${src}"></script>` : ""}</body></html>`,
   };
 }

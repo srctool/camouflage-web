@@ -29,6 +29,9 @@ export function placePopover(
   let top = anchor.bottom + gap;
   if (top + height > window.innerHeight - margin && anchor.top - height - gap > margin)
     top = anchor.top - height - gap;
+  // Too tall for either side (a long menu): keep it inside the window.
+  else if (top + height > window.innerHeight - margin)
+    top = Math.max(window.innerHeight - height - margin, margin);
   popup.style.left = `${left}px`;
   popup.style.top = `${top}px`;
 }

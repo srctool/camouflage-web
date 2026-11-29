@@ -6,16 +6,12 @@ The third platform of [Camouflage](https://github.com/srctool/camouflage), next 
 written in TypeScript with [Lit](https://lit.dev), usable from any framework or plain HTML, from Tauri webviews, and
 with **server rendering**.
 
-> **Status: W7, the charts.** `@srctool/camouflage-charts` (sparkline, line, area, bar, pie and donut, with a table
-> fallback) joins W6's later components, W5's feedback, display and navigation, W4's containers and overlays, W3's inputs
-> and W2's primitives and actions, on **W1's foundations**: the theme model, the provider and its environment, the skin
-> contract and behavior layer, the scenario-driven test harness, and the contract, manifest and typings checks. The other
-> skins follow in W8 and the desktop foundations in W9. The design notes are in the
-> [contributor docs](https://camouflage-dev.srctool.com) (the "Web (planned)" sections); the findings are in
-> [docs/spike-findings.md](docs/spike-findings.md) (W0), [docs/w1-findings.md](docs/w1-findings.md),
-> [docs/w2-findings.md](docs/w2-findings.md), [docs/w3-findings.md](docs/w3-findings.md),
-> [docs/w4-findings.md](docs/w4-findings.md), [docs/w5-findings.md](docs/w5-findings.md),
-> [docs/w6-findings.md](docs/w6-findings.md) and [docs/w7-findings.md](docs/w7-findings.md).
+> **Status: preview.** All five skins, the components of v0.1, charts and the desktop foundations are built (W0 to
+> W10). Not yet on npm, and not yet at parity with Kotlin and Flutter 0.2.0: see [docs/parity.md](docs/parity.md).
+> Start with [docs/getting-started.md](docs/getting-started.md); the element reference is [docs/api.md](docs/api.md).
+> More: [server rendering](docs/server-rendering.md), [accessibility](docs/accessibility.md),
+> [skins](docs/skins.md), [publishing](docs/publishing.md). The design notes are in the
+> [contributor docs](https://camouflage-dev.srctool.com).
 
 ## How it fits together
 
@@ -71,6 +67,9 @@ pnpm exec playwright install chromium firefox webkit   # once
 | `pnpm themes` / `pnpm themes:check`       | write, or verify, the skins' starter themes (`tools/generate-starter-themes.ts`)                |
 | `pnpm typings` / `pnpm typings:check`     | write, or verify, the tag and event maps and the React and Vue typings                          |
 | `pnpm manifest`                           | write the Custom Elements Manifests into `packages/core` and `packages/charts`                  |
+| `pnpm api-docs`                           | write docs/api.md from the manifests                                                            |
+| `pnpm size` / `pnpm tree-shaking`         | size budgets per package and element; one component bundles alone in Vite and webpack           |
+| `pnpm install-check`                      | pack every package and install it in fresh plain, React and Vue projects (needs the registry)   |
 | `pnpm skins`                              | every skin is complete (a renderer for every component) and has a `register` entry              |
 | `pnpm build`                              | compiles every package to `dist/` (ESM and declarations)                                        |
 | `pnpm typecheck`                          | type-checks the packages and the tests                                                          |

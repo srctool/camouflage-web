@@ -1,7 +1,10 @@
-import { LitElement, css, html, isServer } from "lit";
+import { LitElement, css, html, isServer, nothing } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { attachActivation } from "../behavior/activation.ts";
 import { applyAria } from "../behavior/aria.ts";
+import { camoMatch } from "../behavior/matcher.ts";
+import type { CamoMatchRanges } from "../behavior/matcher.ts";
+import { SpeedSearch } from "../behavior/speed-search.ts";
 import { PressController } from "../behavior/press.ts";
 import { placePopover } from "../behavior/popover.ts";
 import { CamouflageController } from "../controller.ts";
@@ -17,6 +20,12 @@ const OPEN_DELAY = 250;
 const CLOSE_GRACE = 120;
 
 type Entry = HTMLElement & { text: string };
+
+/** Focuses an entry and brings it into view in a menu that scrolls (WebKit does not scroll to slotted focus itself). */
+function reveal(entry: Entry | undefined): void {
+  entry?.focus();
+  entry?.scrollIntoView?.({ block: "nearest" });
+}
 
 /** The entries of one level: those whose nearest submenu is `level` itself (none, for the root). */
 function levelItems(root: ParentNode, level: Element | null): Entry[] {
@@ -97,10 +106,13 @@ export class CamoMenuItem extends LitElement {
     checkable: { type: Boolean, reflect: true },
     checked: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
+    matches_: { attribute: false },
   };
 
   static override styles: CSSResult = css``;
 
+  /** Set by a searching menu. */
+  declare matches_: CamoMatchRanges | undefined;
   declare text: string;
   declare trailingText: string | null;
   declare tone: Tone;
@@ -155,6 +167,7 @@ export class CamoMenuItem extends LitElement {
       checked: this.checked,
       hasSubmenu: false,
       submenuOpen: false,
+      matches: this.matches_ ?? [],
     };
     return html`${cssBlock(renderer.styles)}${renderer.render({
       state,
@@ -240,7 +253,9 @@ export class CamoMenuGroup extends LitElement {
  * @slot anchor - The element that opens the menu (a button).
  * @slot - The entries: `camo-menu-item`, `camo-menu-divider`, `camo-menu-group`.
  * @attr {boolean} open - Whether the menu is shown.
+ * @attr {boolean} speed-search - Typing filters the entries and marks the match; Escape clears before it closes.
  * @fires camo-open - The menu opened.
+ * @fires {CustomEvent<CamoSearchChangeDetail>} camo-search-change - The searched text changed.
  * @fires camo-close - The menu closed.
  */
 export class CamoMenu extends LitElement {
@@ -249,6 +264,7 @@ export class CamoMenu extends LitElement {
     manual: { type: Boolean, attribute: false },
     anchorElement: { attribute: false },
     itemsRoot: { attribute: false },
+    speedSearch: { type: Boolean, attribute: "speed-search" },
   };
 
   static override styles: CSSResult = css`
@@ -283,12 +299,18 @@ export class CamoMenu extends LitElement {
   readonly #walk = new Walk();
   #returnFocus = false;
 
+  /** Typing filters the entries and marks the match, instead of jumping to the next one starting with it. */
+  declare speedSearch: boolean;
+  readonly #search = new SpeedSearch(this);
+  #found = 0;
+
   constructor() {
     super();
     this.open = false;
     this.anchorElement = null;
     this.manual = false;
     this.itemsRoot = null;
+    this.speedSearch = false;
     this.addEventListener("keydown", this.#onKey);
     this.addEventListener("click", this.#onClick);
     this.addEventListener("pointerover", (event) => hovered(this.#items(), event.target));
@@ -303,7 +325,19 @@ export class CamoMenu extends LitElement {
   }
 
   #items(): Entry[] {
-    return levelItems(this.itemsRoot ?? this, null);
+    return levelItems(this.itemsRoot ?? this, null).filter((item) => item.style.display !== "none");
+  }
+
+  // Hides what the search does not match and marks what it does.
+  #filter(): void {
+    let found = 0;
+    for (const item of levelItems(this.itemsRoot ?? this, null)) {
+      const match = camoMatch(this.#search.query, item.text);
+      item.style.display = match === null ? "none" : "";
+      (item as Entry & { matches_?: CamoMatchRanges }).matches_ = match?.ranges ?? [];
+      if (match !== null) found++;
+    }
+    this.#found = found;
   }
 
   /** Opens it and focuses the first or last item (or none). `open` does the same declaratively. */
@@ -311,7 +345,7 @@ export class CamoMenu extends LitElement {
     this.open = true;
     await this.updateComplete;
     const items = this.#items();
-    (focus === "last" ? items.at(-1) : focus === "first" ? items[0] : undefined)?.focus();
+    reveal(focus === "last" ? items.at(-1) : focus === "first" ? items[0] : undefined);
   }
 
   hide(): void {
@@ -376,6 +410,10 @@ export class CamoMenu extends LitElement {
     const state = (event as ToggleEvent).newState;
     this.open = state === "open";
     if (state === "closed") {
+      if (this.#search.query !== "") {
+        this.#search.set("");
+        this.#filter();
+      }
       if (this.#returnFocus) this.#anchor?.focus({ preventScroll: true });
       this.#returnFocus = false;
       this.dispatchEvent(new Event("camo-close", { bubbles: true, composed: true }));
@@ -386,6 +424,12 @@ export class CamoMenu extends LitElement {
     if (!this.open || (event.target as Element).closest?.("[slot=anchor]") !== null) return;
     if (event.key === "Escape") {
       event.preventDefault();
+      if (this.speedSearch && this.#search.query !== "") {
+        this.#search.set("");
+        this.#filter();
+        if (this.#popup === this.shadowRoot?.activeElement) reveal(this.#items()[0]);
+        return;
+      }
       this.hide();
       return;
     }
@@ -393,10 +437,21 @@ export class CamoMenu extends LitElement {
       this.hide();
       return;
     }
+    if (this.speedSearch && (event.key !== " " || this.#search.query !== "")) {
+      if (this.#search.key(event)) {
+        this.#filter();
+        const items = this.#items();
+        if (!items.includes(event.target as Entry)) reveal(items[0]);
+        // With nothing left, the popup keeps the keys.
+        if (items.length === 0) this.#popup?.focus();
+        this.requestUpdate();
+        return;
+      }
+    }
     const next = this.#walk.next(event, this.#items());
     if (next === undefined) return;
     event.preventDefault();
-    next.focus();
+    reveal(next);
   };
 
   // A click on an entry runs the app's handler (already, it is the click) and closes the menu.
@@ -413,7 +468,7 @@ export class CamoMenu extends LitElement {
       return html`${anchor}<div class="camo-popup" popover="auto"><slot></slot></div>`;
     const renderer = skin.menu;
     return html`${anchor}${cssBlock(renderer.styles)}
-      <div class="camo-popup" popover="auto" @toggle=${this.#onToggle}>
+      <div class="camo-popup" popover="auto" tabindex="-1" @toggle=${this.#onToggle}>
         ${renderer.render({
           state: { open: this.open },
           slots: MENU_SLOTS,
@@ -421,6 +476,7 @@ export class CamoMenu extends LitElement {
           style: renderer.defaults(tokens),
           skin,
         })}
+        ${this.speedSearch ? this.#search.overlay(this.#found) : nothing}
       </div>`;
   }
 }
@@ -444,6 +500,7 @@ export class CamoMenuSubmenu extends LitElement {
     text: { type: String },
     disabled: { type: Boolean, reflect: true },
     open: { type: Boolean, reflect: true },
+    matches_: { attribute: false },
   };
 
   static override styles: CSSResult = css`
@@ -521,7 +578,7 @@ export class CamoMenuSubmenu extends LitElement {
       await this.updateComplete;
       this.#place(popup);
     }
-    if (focus === "first") this.#items()[0]?.focus();
+    if (focus === "first") reveal(this.#items()[0]);
   }
 
   /** Closes the submenu (and any inside it). */
@@ -580,7 +637,7 @@ export class CamoMenuSubmenu extends LitElement {
     if (next === undefined) return;
     event.preventDefault();
     event.stopPropagation();
-    next.focus();
+    reveal(next);
   };
 
   readonly #onToggle = (event: Event): void => {
@@ -632,6 +689,7 @@ export class CamoMenuSubmenu extends LitElement {
       checked: false,
       hasSubmenu: true,
       submenuOpen: this.open,
+      matches: (this as CamoMenuSubmenu & { matches_?: CamoMatchRanges }).matches_ ?? [],
     };
     return html`${cssBlock(item.styles, menu.styles)}
       <div class="row">

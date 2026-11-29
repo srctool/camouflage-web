@@ -3856,6 +3856,105 @@
       "modes": ["light", "dark"],
       "textScales": [1],
       "directions": ["ltr"]
+    },
+    {
+      "name": "highlighted-text",
+      "component": "highlighted-text",
+      "props": { "text": "featureLogin", "query": "fLog" },
+      "modes": ["light", "dark"],
+      "textScales": [1],
+      "directions": ["ltr"]
+    },
+    {
+      "name": "context-menu-area",
+      "component": "context-menu-area",
+      "content": {
+        "": "<camo-list-item headline=\"report.pdf\" supporting=\"Right-click for actions\"></camo-list-item>",
+        "items": "<camo-menu-item text=\"Copy\"></camo-menu-item>"
+      },
+      "modes": ["light", "dark"],
+      "textScales": [1],
+      "directions": ["ltr"]
+    },
+    {
+      "name": "adaptive-navigation",
+      "component": "adaptive-navigation",
+      "props": {
+        "value": "home",
+        "label": "Main",
+        "style": "block-size: 240px; inline-size: 360px"
+      },
+      "content": {
+        "items": "<camo-nav-item slot=\"items\" value=\"home\" label=\"Home\" icon=\"home\"></camo-nav-item><camo-nav-item slot=\"items\" value=\"songs\" label=\"Songs\" icon=\"heart\"></camo-nav-item><camo-nav-item slot=\"items\" value=\"people\" label=\"People\" icon=\"person\"></camo-nav-item>",
+        "": "<camo-text text=\"Home screen\"></camo-text>"
+      },
+      "modes": ["light", "dark"],
+      "textScales": [1],
+      "directions": ["ltr", "rtl"]
+    },
+    {
+      "name": "document-tabs",
+      "component": "document-tabs",
+      "props": { "label": "Files", "value": "a", "style": "inline-size: 440px" },
+      "properties": {
+        "documents": [
+          { "id": "a", "title": "main.ts", "modified": false },
+          { "id": "b", "title": "camouflage-contract.json", "modified": true },
+          { "id": "c", "title": "README.md" }
+        ],
+        "pinned": ["a"]
+      },
+      "modes": ["light", "dark"],
+      "textScales": [1],
+      "directions": ["ltr", "rtl"]
+    },
+    {
+      "name": "data-table-columns",
+      "component": "data-table",
+      "props": { "caption": "People", "column-controls": true },
+      "properties": {
+        "columns": [
+          { "key": "name", "header": "Name" },
+          { "key": "role", "header": "Role" }
+        ],
+        "rows": [{ "id": "1", "name": "Ada Lovelace", "role": "Analyst" }],
+        "columnState": { "order": ["role", "name"], "widths": { "role": 120 } }
+      },
+      "modes": ["light", "dark"],
+      "textScales": [1],
+      "directions": ["ltr"]
+    },
+    {
+      "name": "command-palette",
+      "component": "command-palette",
+      "props": { "open": true, "label": "Find action" },
+      "properties": {
+        "sources": [
+          {
+            "title": "Actions",
+            "items": [
+              { "id": "log", "title": "Git: Log", "shortcut": "Ctrl+L" },
+              { "id": "pull", "title": "Git: Pull" }
+            ]
+          },
+          { "title": "Files", "items": [{ "id": "r", "title": "README.md", "subtitle": "docs" }] }
+        ]
+      },
+      "frame": "page",
+      "modes": ["light", "dark"],
+      "textScales": [1],
+      "directions": ["ltr", "rtl"]
+    },
+    {
+      "name": "dock-layout",
+      "component": "dock-layout",
+      "props": { "style": "block-size: 260px; inline-size: 420px" },
+      "content": {
+        "": "<camo-tool-window name=\"files\" heading=\"Files\" edge=\"left\" open><camo-list-item headline=\"src\"></camo-list-item></camo-tool-window><camo-tool-window name=\"log\" heading=\"Log\" edge=\"bottom\" open><camo-text text=\"No output\"></camo-text></camo-tool-window><camo-text text=\"Editor\"></camo-text>"
+      },
+      "modes": ["light", "dark"],
+      "textScales": [1],
+      "directions": ["ltr", "rtl"]
     }
   ]
 }

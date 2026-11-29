@@ -32,6 +32,9 @@ describe("the custom properties the source names", () => {
     // What a provider's `density` asks for.
     "--camo-density-control",
     // Where a press landed (the press controller), for a ripple.
+    // A speed search's highlight, when the app wants another.
+    "--camo-speed-search-highlight-color",
+    "--camo-speed-search-highlight-text-color",
     "--camo-press-x",
     "--camo-press-y",
     // What the provider measured, for materials and density.

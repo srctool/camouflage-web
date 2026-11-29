@@ -1,3 +1,4 @@
+import { joinGroup, provideGroup } from "../behavior/group.ts";
 import { LitElement, css, html, isServer, nothing } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { attachActivation } from "../behavior/activation.ts";
@@ -84,6 +85,8 @@ export class CamoChip extends LitElement {
     () => this.disabled || !this.#interactive,
   );
 
+  readonly #group: () => void = joinGroup(this);
+
   constructor() {
     super();
     this.label = "";
@@ -125,6 +128,7 @@ export class CamoChip extends LitElement {
   }
 
   override willUpdate(changed: PropertyValues<this>): void {
+    this.#group();
     void changed;
     const interactive = this.#interactive;
     applyAria(this, this.#internals, {
@@ -254,6 +258,13 @@ export class CamoChipGroup extends CamoControl {
 
   constructor() {
     super();
+    provideGroup(this, (child) => {
+      if (!(child instanceof CamoChip)) return;
+      child.selectable = true;
+      child.selected = this.#isOn(child);
+      child.radio = !this.multiple;
+      child.disabled = child.hasAttribute("disabled") || this.isDisabled;
+    });
     this.value = "";
     this.values = [];
     this.multiple = false;

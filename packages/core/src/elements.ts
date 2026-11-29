@@ -3,6 +3,7 @@
 import type {
   CamoAccordion,
   CamoAccordionGroup,
+  CamoAdaptiveNavigation,
   CamoAvatar,
   CamoAvatarGroup,
   CamoBadge,
@@ -21,10 +22,20 @@ import type {
   CamoChip,
   CamoChipGroup,
   CamoCloseDetail,
+  CamoColumnState,
+  CamoCommandDetail,
+  CamoCommandPalette,
+  CamoContextMenuArea,
   CamoDataTable,
   CamoDatePicker,
   CamoDialog,
   CamoDivider,
+  CamoDockLayout,
+  CamoDockSnapshot,
+  CamoDocumentCloseDetail,
+  CamoDocumentTab,
+  CamoDocumentTabs,
+  CamoDocumentTabsSnapshot,
   CamoExpandedDetail,
   CamoFab,
   CamoFieldAction,
@@ -32,6 +43,7 @@ import type {
   CamoFilesDetail,
   CamoForm,
   CamoGroupButton,
+  CamoHighlightedText,
   CamoIcon,
   CamoIconButton,
   CamoImage,
@@ -68,6 +80,7 @@ import type {
   CamoRating,
   CamoRowClickDetail,
   CamoScrollbar,
+  CamoSearchChangeDetail,
   CamoSearchField,
   CamoSegment,
   CamoSegmentedControl,
@@ -89,6 +102,7 @@ import type {
   CamoText,
   CamoTextField,
   CamoTimePicker,
+  CamoToolWindow,
   CamoToolbar,
   CamoTooltip,
   CamoTopBar,
@@ -100,6 +114,7 @@ declare global {
   interface HTMLElementTagNameMap {
     "camo-accordion": CamoAccordion;
     "camo-accordion-group": CamoAccordionGroup;
+    "camo-adaptive-navigation": CamoAdaptiveNavigation;
     "camo-avatar": CamoAvatar;
     "camo-avatar-group": CamoAvatarGroup;
     "camo-badge": CamoBadge;
@@ -116,15 +131,21 @@ declare global {
     "camo-checkbox": CamoCheckbox;
     "camo-chip": CamoChip;
     "camo-chip-group": CamoChipGroup;
+    "camo-command-palette": CamoCommandPalette;
+    "camo-context-menu-area": CamoContextMenuArea;
     "camo-data-table": CamoDataTable;
     "camo-date-picker": CamoDatePicker;
     "camo-dialog": CamoDialog;
     "camo-divider": CamoDivider;
+    "camo-dock-layout": CamoDockLayout;
+    "camo-document-tab": CamoDocumentTab;
+    "camo-document-tabs": CamoDocumentTabs;
     "camo-fab": CamoFab;
     "camo-field-action": CamoFieldAction;
     "camo-file-uploader": CamoFileUploader;
     "camo-form": CamoForm;
     "camo-group-button": CamoGroupButton;
+    "camo-highlighted-text": CamoHighlightedText;
     "camo-icon": CamoIcon;
     "camo-icon-button": CamoIconButton;
     "camo-image": CamoImage;
@@ -174,6 +195,7 @@ declare global {
     "camo-text": CamoText;
     "camo-text-field": CamoTextField;
     "camo-time-picker": CamoTimePicker;
+    "camo-tool-window": CamoToolWindow;
     "camo-toolbar": CamoToolbar;
     "camo-tooltip": CamoTooltip;
     "camo-top-bar": CamoTopBar;
@@ -182,12 +204,20 @@ declare global {
   interface HTMLElementEventMap {
     "camo-before-change": CustomEvent<CamoBeforeChangeDetail>;
     "camo-expanded-change": CustomEvent<CamoExpandedDetail>;
+    "camo-reselect": CustomEvent;
     "camo-dismiss": CustomEvent;
     "camo-close": CustomEvent<CamoCloseDetail>;
     "camo-page-change": CustomEvent<CamoPageChangeDetail>;
     "camo-remove": CustomEvent<CamoUploadRowDetail>;
+    "camo-command": CustomEvent<CamoCommandDetail>;
+    "camo-open": CustomEvent;
+    "camo-columns-change": CustomEvent<CamoColumnState>;
     "camo-row-click": CustomEvent<CamoRowClickDetail>;
+    "camo-search-change": CustomEvent<CamoSearchChangeDetail>;
     "camo-sort-change": CustomEvent<CamoSortChangeDetail>;
+    "camo-dock-change": CustomEvent<CamoDockSnapshot>;
+    "camo-document-close": CustomEvent<CamoDocumentCloseDetail>;
+    "camo-order-change": CustomEvent<CamoDocumentTabsSnapshot>;
     "camo-files-dropped": CustomEvent<CamoFilesDetail>;
     "camo-pick": CustomEvent;
     "camo-retry": CustomEvent<CamoUploadRowDetail>;
@@ -196,8 +226,6 @@ declare global {
     "camo-changed": CustomEvent;
     load: CustomEvent;
     error: CustomEvent;
-    "camo-open": Event;
-    "camo-reselect": CustomEvent;
     name: Event;
     "camo-load-more": CustomEvent;
     "camo-refresh": CustomEvent;
@@ -205,6 +233,8 @@ declare global {
     "camo-query": CustomEvent<CamoQueryDetail>;
     "camo-action": CustomEvent;
     "camo-resize": CustomEvent;
+    ACTION: CustomEvent;
+    CHANGED: CustomEvent;
     "camo-selected-change": CustomEvent<CamoKeysDetail>;
     "camo-load-children": CustomEvent<CamoLoadChildrenDetail>;
   }

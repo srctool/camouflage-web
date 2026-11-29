@@ -23,12 +23,15 @@ type Axis = "vertical" | "horizontal";
  * @attr {"vertical"|"horizontal"|"both"} orientation - Which ways it scrolls (`vertical`).
  * @attr {"auto"|"on-scroll"|"always"} visibility - When the bar shows; `auto` is the skin's choice.
  * @attr {string} label - Names the area, which then is a region.
+ * @attr {boolean} embedded - Inside a component that already moves focus through what scrolls (a menu, a list, a
+ *   table): the area is then not a tab stop and has no role of its own.
  */
 export class CamoScrollbar extends LitElement {
   static override properties: PropertyDeclarations = {
     orientation: { type: String, reflect: true },
     visibility: { type: String },
     label: { type: String },
+    embedded: { type: Boolean, reflect: true },
     thumbs: { state: true },
     scrolling: { state: true },
     dragged: { state: true },
@@ -82,6 +85,7 @@ export class CamoScrollbar extends LitElement {
   declare orientation: ScrollOrientation;
   declare visibility: ScrollbarShow;
   declare label: string | null;
+  declare embedded: boolean;
   declare thumbs: Partial<Record<Axis, Thumb & { track: number }>>;
   declare scrolling: boolean;
   declare dragged: Axis | null;
@@ -96,6 +100,7 @@ export class CamoScrollbar extends LitElement {
     this.orientation = "vertical";
     this.visibility = "auto";
     this.label = null;
+    this.embedded = false;
     this.thumbs = {};
     this.scrolling = false;
     this.dragged = null;
@@ -225,14 +230,14 @@ export class CamoScrollbar extends LitElement {
   }
 
   readonly #onSlot = (event: Event): void => {
-    for (const child of (event.target as HTMLSlotElement).assignedElements())
+    for (const child of (event.target as HTMLSlotElement).assignedElements({ flatten: true }))
       this.#observer?.observe(child);
     this.measure();
   };
 
   override willUpdate(changed: PropertyValues<this>): void {
     void changed;
-    applyAria(this, this.#internals, { role: "group" });
+    applyAria(this, this.#internals, { role: this.embedded ? "generic" : "group" });
   }
 
   override updated(changed: PropertyValues<this>): void {
@@ -265,7 +270,7 @@ export class CamoScrollbar extends LitElement {
     return html`<div
         class="viewport"
         part="viewport"
-        tabindex="0"
+        tabindex=${this.embedded ? "-1" : "0"}
         role=${this.label === null ? nothing : "region"}
         aria-label=${this.label ?? nothing}
         @scroll=${this.#onScroll}

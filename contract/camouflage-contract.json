@@ -2305,6 +2305,16 @@
         {
           "name": "onClose",
           "kind": "callback"
+        },
+        {
+          "name": "speedSearch",
+          "kind": "value",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "name": "onSearchChange",
+          "kind": "callback"
         }
       ],
       "themeFields": [
@@ -2442,6 +2452,40 @@
           "name": "items",
           "kind": "slot",
           "defaultSlot": true
+        }
+      ]
+    },
+    {
+      "name": "ContextMenuArea",
+      "parameters": [
+        {
+          "name": "open",
+          "kind": "value",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "name": "enabled",
+          "kind": "value",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "name": "items",
+          "kind": "slot"
+        },
+        {
+          "name": "content",
+          "kind": "slot",
+          "defaultSlot": true
+        },
+        {
+          "name": "onOpen",
+          "kind": "callback"
+        },
+        {
+          "name": "onClose",
+          "kind": "callback"
         }
       ]
     },
@@ -2585,6 +2629,110 @@
         {
           "name": "colors",
           "web": "gap"
+        }
+      ]
+    },
+    {
+      "name": "HighlightedText",
+      "parameters": [
+        {
+          "name": "text",
+          "kind": "value",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "query",
+          "kind": "value",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "matchKind",
+          "kind": "value",
+          "type": "enum",
+          "values": ["Auto", "Prefix", "Substring", "CamelHump", "Fuzzy"],
+          "default": "Auto"
+        }
+      ]
+    },
+    {
+      "name": "CommandPalette",
+      "parameters": [
+        {
+          "name": "open",
+          "kind": "value",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "name": "label",
+          "kind": "value",
+          "type": "string",
+          "default": null
+        },
+        {
+          "name": "placeholder",
+          "kind": "value",
+          "type": "string",
+          "default": "Type to search"
+        },
+        {
+          "name": "onCommand",
+          "kind": "callback"
+        },
+        {
+          "name": "onClose",
+          "kind": "callback"
+        }
+      ]
+    },
+    {
+      "name": "DockLayout",
+      "parameters": [
+        {
+          "name": "content",
+          "kind": "slot",
+          "defaultSlot": true
+        },
+        {
+          "name": "onDockChange",
+          "kind": "callback"
+        }
+      ]
+    },
+    {
+      "name": "ToolWindow",
+      "parameters": [
+        {
+          "name": "name",
+          "kind": "value",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "heading",
+          "kind": "value",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "icon",
+          "kind": "value",
+          "type": "string",
+          "default": null
+        },
+        {
+          "name": "edge",
+          "kind": "value",
+          "type": "enum",
+          "values": ["Left", "Right", "Bottom"],
+          "default": "Left"
+        },
+        {
+          "name": "content",
+          "kind": "slot",
+          "defaultSlot": true
         }
       ]
     },
@@ -3944,6 +4092,70 @@
       ]
     },
     {
+      "name": "DocumentTabs",
+      "parameters": [
+        {
+          "name": "value",
+          "kind": "value",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "label",
+          "kind": "value",
+          "type": "string",
+          "default": null
+        },
+        {
+          "name": "appearance",
+          "kind": "value",
+          "type": "enum",
+          "values": ["Solid", "Soft", "Raised", "Outline", "Ghost", "Link"],
+          "default": null
+        },
+        {
+          "name": "onSelectionChange",
+          "kind": "callback"
+        },
+        {
+          "name": "onDocumentClose",
+          "kind": "callback"
+        },
+        {
+          "name": "onOrderChange",
+          "kind": "callback"
+        }
+      ]
+    },
+    {
+      "name": "DocumentTab",
+      "parameters": [
+        {
+          "name": "value",
+          "kind": "value",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "label",
+          "kind": "value",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "icon",
+          "kind": "value",
+          "type": "string",
+          "default": null
+        },
+        {
+          "name": "content",
+          "kind": "slot",
+          "defaultSlot": true
+        }
+      ]
+    },
+    {
       "name": "NavItem",
       "parameters": [
         {
@@ -4298,6 +4510,46 @@
         {
           "name": "onClose",
           "kind": "callback"
+        },
+        {
+          "name": "onSelectionChange",
+          "kind": "callback"
+        }
+      ]
+    },
+    {
+      "name": "AdaptiveNavigation",
+      "parameters": [
+        {
+          "name": "value",
+          "kind": "value",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "label",
+          "kind": "value",
+          "type": "string",
+          "default": null
+        },
+        {
+          "name": "enabled",
+          "kind": "value",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "name": "items",
+          "kind": "slot"
+        },
+        {
+          "name": "header",
+          "kind": "slot"
+        },
+        {
+          "name": "content",
+          "kind": "slot",
+          "defaultSlot": true
         },
         {
           "name": "onSelectionChange",
@@ -5187,6 +5439,27 @@
         {
           "name": "onSelectionChange",
           "kind": "callback"
+        },
+        {
+          "name": "speedSearch",
+          "kind": "value",
+          "type": "enum",
+          "values": ["Filter", "Jump"],
+          "default": null
+        },
+        {
+          "name": "onSearchChange",
+          "kind": "callback"
+        },
+        {
+          "name": "columnControls",
+          "kind": "value",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "name": "onColumnsChange",
+          "kind": "callback"
         }
       ],
       "themeFields": [
@@ -5269,6 +5542,17 @@
         },
         {
           "name": "onLoadChildren",
+          "kind": "callback"
+        },
+        {
+          "name": "speedSearch",
+          "kind": "value",
+          "type": "enum",
+          "values": ["Filter", "Jump"],
+          "default": null
+        },
+        {
+          "name": "onSearchChange",
           "kind": "callback"
         }
       ],

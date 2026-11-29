@@ -99,9 +99,12 @@ export class CamoBreadcrumb extends LitElement {
     this.addEventListener("click", this.#onClick);
   }
 
+  // False until the first render is done, so it matches what the server drew (nothing).
+  #read = false;
+
   #items(): CamoBreadcrumbItem[] {
     // A server has no children to read: it draws the trail on the client, after hydration.
-    if (isServer) return [];
+    if (isServer || !this.#read) return [];
     return [...this.querySelectorAll<CamoBreadcrumbItem>(":scope > camo-breadcrumb-item")];
   }
 
@@ -160,6 +163,8 @@ export class CamoBreadcrumb extends LitElement {
   }
 
   override firstUpdated(): void {
+    this.#read = true;
+    if (!isServer) queueMicrotask(() => this.revision++);
     this.renderRoot.addEventListener("slotchange", () => {
       this.#widths = [];
       this.folded = [];

@@ -1,3 +1,4 @@
+import { joinGroup, provideGroup } from "../behavior/group.ts";
 import { LitElement, css, html, isServer } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { attachActivation } from "../behavior/activation.ts";
@@ -64,6 +65,8 @@ export class CamoTab extends LitElement {
   readonly #cx: CamouflageController = new CamouflageController(this);
   readonly #press: PressController = new PressController(this, () => this.disabled);
 
+  readonly #group: () => void = joinGroup(this);
+
   constructor() {
     super();
     this.value = "";
@@ -84,7 +87,12 @@ export class CamoTab extends LitElement {
     void this.#press;
   }
 
+  override firstUpdated(): void {
+    if (this.indicated) this.requestUpdate();
+  }
+
   override willUpdate(changed: PropertyValues<this>): void {
+    this.#group();
     void changed;
     applyAria(this, this.#internals, {
       role: "tab",
@@ -109,7 +117,8 @@ export class CamoTab extends LitElement {
       icon: this.icon === null ? null : resolveIcon(this.icon),
       scrollable: this.scrollable,
       appearance: this.appearance || style.defaultAppearance,
-      indicated: this.indicated,
+      // The first render matches the server's, which has no indicator under the bar yet.
+      indicated: this.hasUpdated && this.indicated,
     };
     return html`${cssBlock(renderer.styles)}${renderer.render({
       state,
@@ -166,6 +175,13 @@ export class CamoTabs extends LitElement {
 
   constructor() {
     super();
+    provideGroup(this, (child) => {
+      if (!(child instanceof CamoTab)) return;
+      child.selected = child.value === this.value;
+      child.scrollable = this.scrollable;
+      child.appearance = this.appearance ?? this.#style()?.defaultAppearance ?? "solid";
+      child.disabled = child.hasAttribute("disabled") || this.disabled;
+    });
     this.value = "";
     this.scrollable = false;
     this.appearance = null;

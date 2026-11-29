@@ -9,18 +9,29 @@ import type {
   ButtonType,
   CamoBeforeChangeDetail,
   CamoCloseDetail,
+  CamoColumnState,
+  CamoCommandDetail,
+  CamoDockEdge,
+  CamoDockSnapshot,
+  CamoDocumentAction,
+  CamoDocumentCloseDetail,
+  CamoDocumentTabsSnapshot,
   CamoExpandedDetail,
   CamoFilesDetail,
   CamoInvalidDetail,
   CamoKeysDetail,
   CamoLoadChildrenDetail,
+  CamoMatchKind,
   CamoPageChangeDetail,
   CamoQueryDetail,
   CamoRowClickDetail,
   CamoScheme,
+  CamoSearchChangeDetail,
   CamoSkin,
   CamoSortChangeDetail,
+  CamoSpeedSearchMode,
   CamoSubmitDetail,
+  CamoToolWindow,
   CamoUploadRowDetail,
   CarouselLayout,
   ChipLayout,
@@ -29,6 +40,7 @@ import type {
   DividerInset,
   DividerOrientation,
   ElevationName,
+  Group,
   GroupOrientation,
   HourCycle,
   IconButton,
@@ -82,6 +94,15 @@ declare module "vue" {
     CamoAccordionGroup: DefineComponent<
       HTMLAttributes & {
         "single-expand"?: boolean;
+      }
+    >;
+    CamoAdaptiveNavigation: DefineComponent<
+      HTMLAttributes & {
+        value?: string;
+        label?: string | null;
+        disabled?: boolean;
+        onCamoBeforeChange?: (event: CustomEvent<CamoBeforeChangeDetail>) => void;
+        onCamoReselect?: (event: CustomEvent) => void;
       }
     >;
     CamoAvatar: DefineComponent<
@@ -248,13 +269,38 @@ declare module "vue" {
         onCamoBeforeChange?: (event: CustomEvent<CamoBeforeChangeDetail>) => void;
       }
     >;
+    CamoCommandPalette: DefineComponent<
+      HTMLAttributes & {
+        open?: boolean;
+        label?: string | null;
+        placeholder?: string;
+        groups?: Group[];
+        active?: number;
+        onCamoCommand?: (event: CustomEvent<CamoCommandDetail>) => void;
+        onCamoClose?: (event: CustomEvent) => void;
+      }
+    >;
+    CamoContextMenuArea: DefineComponent<
+      HTMLAttributes & {
+        open?: boolean;
+        disabled?: boolean;
+        onCamoOpen?: (event: CustomEvent) => void;
+        onCamoClose?: (event: CustomEvent) => void;
+      }
+    >;
     CamoDataTable: DefineComponent<
       HTMLAttributes & {
+        "speed-search"?: CamoSpeedSearchMode | "" | null;
         caption?: string;
         selectable?: boolean;
         loading?: boolean;
+        "column-controls"?: boolean;
+        drop?: string | null;
+        chosen?: string | null;
+        onCamoColumnsChange?: (event: CustomEvent<CamoColumnState>) => void;
         onCamoBeforeChange?: (event: CustomEvent<CamoBeforeChangeDetail>) => void;
         onCamoRowClick?: (event: CustomEvent<CamoRowClickDetail>) => void;
+        onCamoSearchChange?: (event: CustomEvent<CamoSearchChangeDetail>) => void;
         onCamoSortChange?: (event: CustomEvent<CamoSortChangeDetail>) => void;
       }
     >;
@@ -300,6 +346,34 @@ declare module "vue" {
       HTMLAttributes & {
         orientation?: DividerOrientation;
         inset?: DividerInset;
+      }
+    >;
+    CamoDockLayout: DefineComponent<
+      HTMLAttributes & {
+        state?: CamoDockSnapshot;
+        windows?: CamoToolWindow[];
+        onCamoDockChange?: (event: CustomEvent<CamoDockSnapshot>) => void;
+      }
+    >;
+    CamoDocumentTab: DefineComponent<
+      HTMLAttributes & {
+        value?: string;
+        label?: string;
+        icon?: string | null;
+        selected?: boolean;
+      }
+    >;
+    CamoDocumentTabs: DefineComponent<
+      HTMLAttributes & {
+        value?: string;
+        label?: string | null;
+        appearance?: Appearance | null;
+        overflowing?: boolean;
+        entries?: CamoDocumentAction[];
+        listing?: boolean;
+        onCamoBeforeChange?: (event: CustomEvent<CamoBeforeChangeDetail>) => void;
+        onCamoDocumentClose?: (event: CustomEvent<CamoDocumentCloseDetail>) => void;
+        onCamoOrderChange?: (event: CustomEvent<CamoDocumentTabsSnapshot>) => void;
       }
     >;
     CamoFab: DefineComponent<
@@ -351,6 +425,13 @@ declare module "vue" {
         toggle?: boolean;
         selected?: boolean;
         disabled?: boolean;
+      }
+    >;
+    CamoHighlightedText: DefineComponent<
+      HTMLAttributes & {
+        text?: string;
+        query?: string;
+        "match-kind"?: CamoMatchKind;
       }
     >;
     CamoIcon: DefineComponent<
@@ -408,7 +489,9 @@ declare module "vue" {
     CamoMenu: DefineComponent<
       HTMLAttributes & {
         open?: boolean;
+        "speed-search"?: boolean;
         onCamoOpen?: (event: Event) => void;
+        onCamoSearchChange?: (event: CustomEvent<CamoSearchChangeDetail>) => void;
         onCamoClose?: (event: CustomEvent) => void;
       }
     >;
@@ -631,6 +714,7 @@ declare module "vue" {
         orientation?: ScrollOrientation;
         visibility?: ScrollbarShow;
         label?: string | null;
+        embedded?: boolean;
         thumbs?: Partial<Record<Axis, Thumb & { track: number }>>;
         scrolling?: boolean;
         dragged?: Axis | null;
@@ -894,6 +978,16 @@ declare module "vue" {
         onCamoBeforeChange?: (event: CustomEvent<CamoBeforeChangeDetail>) => void;
       }
     >;
+    CamoToolWindow: DefineComponent<
+      HTMLAttributes & {
+        name?: string;
+        heading?: string;
+        icon?: string | null;
+        edge?: CamoDockEdge;
+        onACTION?: (event: CustomEvent) => void;
+        onCHANGED?: (event: CustomEvent) => void;
+      }
+    >;
     CamoToolbar: DefineComponent<
       HTMLAttributes & {
         placement?: ToolbarPlacement | null;
@@ -922,12 +1016,14 @@ declare module "vue" {
     >;
     CamoTree: DefineComponent<
       HTMLAttributes & {
+        "speed-search"?: CamoSpeedSearchMode | "" | null;
         caption?: string;
         "multi-select"?: boolean;
         focused?: string | null;
         onCamoExpandedChange?: (event: CustomEvent<CamoKeysDetail>) => void;
         onCamoSelectedChange?: (event: CustomEvent<CamoKeysDetail>) => void;
         onCamoLoadChildren?: (event: CustomEvent<CamoLoadChildrenDetail>) => void;
+        onCamoSearchChange?: (event: CustomEvent<CamoSearchChangeDetail>) => void;
       }
     >;
   }

@@ -63,7 +63,7 @@ export const fluentTextField: Renderer<TextFieldState, TextFieldSlots, TextField
       border-color: var(--camo-color-error);
     }
     .f.focused .box {
-      outline: none;
+      outline: var(--camo-spacing-xxs) solid transparent;
       border-color: var(--fluent-neutral-stroke1, var(--camo-color-outline-variant));
       border-block-end-color: transparent;
       box-shadow: inset 0 calc(var(--camo-spacing-xxs) * -1) 0 var(--f-focus-color);
@@ -94,7 +94,7 @@ export const fluentSearchField: Renderer<SearchFieldState, SearchFieldSlots, Sea
       border-block-end-color: var(--camo-color-outline);
     }
     .s.focused {
-      outline: none;
+      outline: var(--camo-spacing-xxs) solid transparent;
       box-shadow: inset 0 calc(var(--camo-spacing-xxs) * -1) 0 var(--camo-color-primary);
     }
   `,

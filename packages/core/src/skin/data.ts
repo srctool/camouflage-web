@@ -1,6 +1,6 @@
-import { themedScrollbar } from "../style.ts";
 // The shared drawing of the W6 structured data: data table and tree. Core builds the semantic markup (a real table, real
 // tree items) and the renderer gives it its look; a skin supplies `defaults(theme)` and spreads the base. Pure.
+import { highlighted } from "./highlight.ts";
 import { css, html, nothing } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import type { CamoTextStyle } from "../theme/types.ts";
@@ -45,9 +45,13 @@ export const dataTableBase: Base<DataTableState, DataTableSlots, DataTableStyle>
       background: var(--dt-container);
     }
     .scroller {
+      display: flex;
+      flex-direction: column;
       flex: 1 1 auto;
       min-block-size: 0;
-      overflow: auto;
+    }
+    .scroller > camo-scrollbar {
+      flex: 1 1 auto;
     }
     table {
       inline-size: 100%;
@@ -163,7 +167,6 @@ export const dataTableBase: Base<DataTableState, DataTableSlots, DataTableStyle>
       margin-inline: 0;
     }
   `,
-    themedScrollbar(".scroller"),
   ],
   render({ state, slots, style, nodes }) {
     const line = style.dividers ? `1px solid ${style.divider}` : "0";
@@ -284,7 +287,7 @@ export const treeBase: Base<TreeNodeState, TreeSlots, TreeStyle> = {
     >
       <span class="toggle" data-part="toggle">${svg(style.chevron)}</span>
       ${state.icon === null ? nothing : html`<span class="icon">${svg(state.icon)}</span>`}
-      <span class="label">${state.label}</span>
+      <span class="label">${highlighted(state.label, state.matches)}</span>
       ${state.loading ? html`<camo-progress-circle size="small" label="Loading"></camo-progress-circle>` : nothing}
     </div>`;
   },

@@ -2,7 +2,6 @@
 import { render } from "./render.ts";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { fileURLToPath } from "node:url";
 import {
   chartsPage,
   desktopPage,
@@ -14,16 +13,17 @@ import {
   structurePage,
 } from "./page.ts";
 import { documentShell } from "./document.ts";
+import { galleryPage } from "./gallery.ts";
 
 const port = Number(process.env["PORT"] ?? 4173);
-const clientFile = fileURLToPath(new URL("./client.js", import.meta.url));
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", `http://localhost:${port}`);
-  if (url.pathname === "/client.js") {
+  if (url.pathname.startsWith("/gallery/")) {
     try {
+      const chunk = url.pathname.slice("/gallery/".length).replace(/[^\w.-]/g, "");
       response.writeHead(200, { "content-type": "text/javascript" });
-      response.end(await readFile(clientFile));
+      response.end(await readFile(new URL(`./gallery/${chunk}`, import.meta.url)));
     } catch {
       response.writeHead(404).end("Run `pnpm build` first.");
     }
@@ -33,8 +33,21 @@ createServer(async (request, response) => {
   const script = !url.searchParams.has("nojs");
   let title = "Camouflage spike";
   let page;
+  // One client for every page: the gallery registers the demo icons on the server, so the browser must too.
+  const client = "/gallery/gallery-client.js";
   if (url.pathname === "/") page = spikePage();
-  else if (url.pathname === "/desktop") {
+  else if (url.pathname === "/scenario") {
+    title = "Camouflage gallery";
+    page = galleryPage(
+      url.searchParams.get("name") ?? "",
+      url.searchParams.get("skin") ?? "minimal",
+      url.searchParams.get("scheme") ?? "light",
+    );
+    if (page === null) {
+      response.writeHead(404).end("No such scenario");
+      return;
+    }
+  } else if (url.pathname === "/desktop") {
     title = "Camouflage desktop";
     page = desktopPage(
       url.searchParams.get("skin") ?? "minimal",
@@ -80,7 +93,7 @@ createServer(async (request, response) => {
     response.writeHead(404).end("Not found");
     return;
   }
-  const shell = documentShell(title, script);
+  const shell = documentShell(title, script, client);
   response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
   response.write(shell.head);
   // Streamed: the server rendering is an iterable of chunks.

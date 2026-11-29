@@ -12,6 +12,11 @@ function prepare(): Promise<void> {
     await import("@srctool/camouflage-core/define");
     await import("@srctool/camouflage-skin-minimal/register");
     await import("@srctool/camouflage-skin-cupertino/register");
+    await import("@srctool/camouflage-skin-material/register");
+    await import("@srctool/camouflage-skin-fluent/register");
+    await import("@srctool/camouflage-skin-carbon/register");
+    await import("@srctool/camouflage-charts/define");
+    (await import("../../../scenarios/icons")).registerDemoIcons();
     LitElementRenderer.renderOptions.push(() => ({ connectedCallback: true }));
   })();
   return ready;

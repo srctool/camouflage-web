@@ -1,3 +1,4 @@
+import { joinGroup } from "../behavior/group.ts";
 import { LitElement, css, html, isServer } from "lit";
 import type {
   CSSResult,
@@ -65,6 +66,8 @@ export class CamoNavItem extends LitElement {
   readonly #cx: CamouflageController = new CamouflageController(this);
   readonly #press: PressController = new PressController(this, () => this.disabled);
 
+  readonly #group: () => void = joinGroup(this);
+
   constructor() {
     super();
     this.value = "";
@@ -83,6 +86,7 @@ export class CamoNavItem extends LitElement {
   }
 
   override willUpdate(changed: PropertyValues<this>): void {
+    this.#group();
     void changed;
     applyAria(this, this.#internals, {
       role: "link",
@@ -93,7 +97,7 @@ export class CamoNavItem extends LitElement {
     if (
       !isServer &&
       this.closest(
-        "camo-navigation-bar, camo-navigation-rail, camo-navigation-drawer, camo-modal-drawer",
+        "camo-navigation-bar, camo-navigation-rail, camo-navigation-drawer, camo-modal-drawer, camo-adaptive-navigation",
       ) === null
     )
       this.setAttribute("tabindex", this.disabled ? "-1" : "0");

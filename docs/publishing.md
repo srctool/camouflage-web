@@ -51,3 +51,32 @@ cd packages/core && pnpm pack --pack-destination /tmp/packs
 npm publish /tmp/packs/srctool-camouflage-core-0.2.0-alpha.0.tgz --dry-run --access public --tag alpha
 node tools/release-check.mjs core-v0.2.0-alpha.0
 ```
+
+## Release checklist
+
+Before tagging, on `main` with CI green:
+
+1. [ ] The one-time npm setup above is done for every package.
+2. [ ] `CHANGELOG.md` has the version and date.
+3. [ ] Every `packages/*/package.json` has the version to publish (`0.x.y-alpha.N` until parity).
+4. [ ] `pnpm check`, `pnpm size`, `pnpm tree-shaking` and `pnpm install-check` pass.
+5. [ ] The by-hand passes of [accessibility.md](accessibility.md) are done, or their absence is in the release notes.
+6. [ ] `DRY_RUN` in `release.yml` is `"false"`.
+7. [ ] Rehearse: **Run workflow** with `core-v<version>` (always a dry run).
+
+Publishing, in this order (each depends on that exact core version): push `core-v<version>`, wait for it, then the five
+`skin-*-v<version>` tags and `charts-v<version>`. After:
+
+8. [ ] `npm view @srctool/camouflage-core` shows the version, its dist-tag and provenance.
+9. [ ] `npm create vite` in an empty folder, install from the registry, and the getting-started page works.
+10. [ ] Announce on the docs site (the web overview's preview note comes off).
+
+## Rolling back
+
+A published version cannot be replaced, and unpublishing is limited and discouraged.
+
+1. Deprecate the bad version, saying why and what to use:
+   `npm deprecate "@srctool/camouflage-core@<version>" "Broken: <reason>. Use <good version>."`
+2. Point the dist-tag back: `npm dist-tag add @srctool/camouflage-core@<good version> alpha` (or `latest`).
+3. Do the same for every package that depends on that core version.
+4. Fix on `main`, publish the next `alpha.N`.

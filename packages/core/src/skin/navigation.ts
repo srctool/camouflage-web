@@ -216,6 +216,18 @@ export const tabBase: Base<TabState, TabSlots, TabsStyle> = {
       background: var(--tb-indicator);
       border-radius: var(--tb-ind-height) var(--tb-ind-height) 0 0;
     }
+    /* An indicator as wide as the content: the line shares the content's grid column, which a server draws too. */
+    .t.hug {
+      display: grid;
+      grid-template-columns: minmax(0, auto);
+      justify-content: center;
+      align-content: center;
+    }
+    .hug > .self.line {
+      /* Both lines named: for a positioned item, an unnamed end is the box's own edge. */
+      grid-column: 1 / 2;
+      inset-inline: 0;
+    }
     .self.pill {
       inset: 0;
       background: var(--tb-indicator);
@@ -249,7 +261,8 @@ export const tabBase: Base<TabState, TabSlots, TabsStyle> = {
       `--camo-icon-size: ${style.iconSize}`,
     ].join("; ");
     const own = state.selected && !state.indicated;
-    return html`<span class="t" part="tab" style=${vars}
+    const hug = !segmented && style.indicatorWidth === "content";
+    return html`<span class="t ${hug ? "hug" : ""}" part="tab" style=${vars}
       >${
         own
           ? html`<span class="self ${segmented ? "pill" : "line"}" part="indicator"></span>`
