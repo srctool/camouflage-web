@@ -9,6 +9,7 @@ import type {
   ButtonType,
   CamoAccordion,
   CamoAccordionGroup,
+  CamoAdaptiveNavigation,
   CamoAvatar,
   CamoAvatarGroup,
   CamoBadge,
@@ -25,20 +26,30 @@ import type {
   CamoCheckbox,
   CamoChip,
   CamoChipGroup,
+  CamoCommandPalette,
+  CamoContextMenuArea,
   CamoDataTable,
   CamoDatePicker,
   CamoDialog,
   CamoDivider,
+  CamoDockEdge,
+  CamoDockLayout,
+  CamoDockSnapshot,
+  CamoDocumentAction,
+  CamoDocumentTab,
+  CamoDocumentTabs,
   CamoFab,
   CamoFieldAction,
   CamoFileUploader,
   CamoForm,
   CamoGroupButton,
+  CamoHighlightedText,
   CamoIcon,
   CamoIconButton,
   CamoImage,
   CamoListItem,
   CamoListSection,
+  CamoMatchKind,
   CamoMenu,
   CamoMenuDivider,
   CamoMenuGroup,
@@ -74,6 +85,7 @@ import type {
   CamoSkin,
   CamoSlider,
   CamoSnackbar,
+  CamoSpeedSearchMode,
   CamoSplitButton,
   CamoSplitPane,
   CamoStep,
@@ -85,6 +97,7 @@ import type {
   CamoText,
   CamoTextField,
   CamoTimePicker,
+  CamoToolWindow,
   CamoToolbar,
   CamoTooltip,
   CamoTopBar,
@@ -96,6 +109,7 @@ import type {
   DividerInset,
   DividerOrientation,
   ElevationName,
+  Group,
   GroupOrientation,
   HourCycle,
   IconButton,
@@ -152,6 +166,14 @@ declare module "react" {
         CamoAccordionGroup,
         {
           "single-expand"?: boolean;
+        }
+      >;
+      "camo-adaptive-navigation": CamoElement<
+        CamoAdaptiveNavigation,
+        {
+          value?: string;
+          label?: string | null;
+          disabled?: boolean;
         }
       >;
       "camo-avatar": CamoElement<
@@ -326,12 +348,33 @@ declare module "react" {
           name?: string;
         }
       >;
+      "camo-command-palette": CamoElement<
+        CamoCommandPalette,
+        {
+          open?: boolean;
+          label?: string | null;
+          placeholder?: string;
+          groups?: Group[];
+          active?: number;
+        }
+      >;
+      "camo-context-menu-area": CamoElement<
+        CamoContextMenuArea,
+        {
+          open?: boolean;
+          disabled?: boolean;
+        }
+      >;
       "camo-data-table": CamoElement<
         CamoDataTable,
         {
+          "speed-search"?: CamoSpeedSearchMode | "" | null;
           caption?: string;
           selectable?: boolean;
           loading?: boolean;
+          "column-controls"?: boolean;
+          drop?: string | null;
+          chosen?: string | null;
         }
       >;
       "camo-date-picker": CamoElement<
@@ -377,6 +420,33 @@ declare module "react" {
         {
           orientation?: DividerOrientation;
           inset?: DividerInset;
+        }
+      >;
+      "camo-dock-layout": CamoElement<
+        CamoDockLayout,
+        {
+          state?: CamoDockSnapshot;
+          windows?: CamoToolWindow[];
+        }
+      >;
+      "camo-document-tab": CamoElement<
+        CamoDocumentTab,
+        {
+          value?: string;
+          label?: string;
+          icon?: string | null;
+          selected?: boolean;
+        }
+      >;
+      "camo-document-tabs": CamoElement<
+        CamoDocumentTabs,
+        {
+          value?: string;
+          label?: string | null;
+          appearance?: Appearance | null;
+          overflowing?: boolean;
+          entries?: CamoDocumentAction[];
+          listing?: boolean;
         }
       >;
       "camo-fab": CamoElement<
@@ -426,6 +496,14 @@ declare module "react" {
           toggle?: boolean;
           selected?: boolean;
           disabled?: boolean;
+        }
+      >;
+      "camo-highlighted-text": CamoElement<
+        CamoHighlightedText,
+        {
+          text?: string;
+          query?: string;
+          "match-kind"?: CamoMatchKind;
         }
       >;
       "camo-icon": CamoElement<
@@ -487,6 +565,7 @@ declare module "react" {
         CamoMenu,
         {
           open?: boolean;
+          "speed-search"?: boolean;
         }
       >;
       "camo-menu-divider": CamoElement<CamoMenuDivider>;
@@ -712,6 +791,7 @@ declare module "react" {
           orientation?: ScrollOrientation;
           visibility?: ScrollbarShow;
           label?: string | null;
+          embedded?: boolean;
           thumbs?: Partial<Record<Axis, Thumb & { track: number }>>;
           scrolling?: boolean;
           dragged?: Axis | null;
@@ -976,6 +1056,15 @@ declare module "react" {
           focused?: boolean;
         }
       >;
+      "camo-tool-window": CamoElement<
+        CamoToolWindow,
+        {
+          name?: string;
+          heading?: string;
+          icon?: string | null;
+          edge?: CamoDockEdge;
+        }
+      >;
       "camo-toolbar": CamoElement<
         CamoToolbar,
         {
@@ -1008,6 +1097,7 @@ declare module "react" {
       "camo-tree": CamoElement<
         CamoTree,
         {
+          "speed-search"?: CamoSpeedSearchMode | "" | null;
           caption?: string;
           "multi-select"?: boolean;
           focused?: string | null;

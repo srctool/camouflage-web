@@ -49,6 +49,28 @@ export {
   CamoMenuGroup,
   CamoMenuSubmenu,
 } from "./components/menu.ts";
+export { CamoContextMenuArea } from "./components/context-menu-area.ts";
+export { CamoAdaptiveNavigation } from "./components/adaptive-navigation.ts";
+export { CamoHighlightedText } from "./components/highlighted-text.ts";
+export type { CamoColumnState } from "./behavior/columns.ts";
+export { CamoDockLayout, CamoToolWindow } from "./components/dock-layout.ts";
+export type { CamoDockEdge, CamoDockSnapshot } from "./behavior/dock.ts";
+export { CamoCommandPalette } from "./components/command-palette.ts";
+export type {
+  CamoCommandDetail,
+  CamoCommandItem,
+  CamoCommandSource,
+} from "./components/command-palette.ts";
+export { CamoDocumentTab, CamoDocumentTabs } from "./components/document-tabs.ts";
+export type {
+  CamoDocument,
+  CamoDocumentAction,
+  CamoDocumentCloseDetail,
+  CamoDocumentTabsSnapshot,
+} from "./components/document-tabs.ts";
+export { camoMatch } from "./behavior/matcher.ts";
+export type { CamoMatchKind, CamoMatchRanges, CamoMatchResult } from "./behavior/matcher.ts";
+export type { CamoSearchChangeDetail, CamoSpeedSearchMode } from "./behavior/speed-search.ts";
 export { CamoPane, CamoSplitPane } from "./components/split-pane.ts";
 export type { CamoResizeDetail } from "./components/split-pane.ts";
 export { CamoScrollbar } from "./components/scrollbar.ts";

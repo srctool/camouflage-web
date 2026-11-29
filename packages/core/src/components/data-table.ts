@@ -1,8 +1,24 @@
-import { LitElement, css, html, nothing } from "lit";
+import type { CamoSpeedSearchMode } from "../skin/types.ts";
+import { LitElement, css, html, isServer, nothing } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { applyAria } from "../behavior/aria.ts";
 import type { CamoBeforeChangeDetail } from "../behavior/control.ts";
+import {
+  COLUMN_STEP,
+  hideColumn,
+  moveColumn,
+  resizeColumn,
+  showColumn,
+  visibleColumns,
+} from "../behavior/columns.ts";
+import type { CamoColumnState } from "../behavior/columns.ts";
+import { deepActive, onContextRequest, pointAnchor } from "../behavior/context.ts";
+import type { CamoMenu } from "./menu.ts";
+import { camoMatch } from "../behavior/matcher.ts";
+import type { CamoMatchRanges } from "../behavior/matcher.ts";
+import { SpeedSearch, speedModeOf } from "../behavior/speed-search.ts";
+import { highlighted } from "../skin/highlight.ts";
 import { CamouflageController } from "../controller.ts";
 import { cssBlock } from "../style.ts";
 import { tokens } from "../theme/shape.ts";
@@ -20,6 +36,11 @@ export interface TableColumn<Row = Record<string, unknown>> {
   sortable?: boolean;
   /** What a cell shows: text or a template. The default is `row[key]` as text. */
   cell?: (row: Row) => unknown;
+  /** With `column-controls`: the least width in pixels (48), and what the user may not do with the column. */
+  minWidth?: number;
+  resizable?: boolean;
+  hideable?: boolean;
+  reorderable?: boolean;
 }
 
 /** The sort the table shows: the app sorts the rows. */
@@ -48,14 +69,22 @@ export interface CamoRowClickDetail<Row = unknown> {
  * asks first with the cancelable `camo-before-change`, then fires `change`. One Tab stop into the body; Up, Down, Home and End
  * move between rows, Space toggles selection and Enter or a click fires `camo-row-click` (cancel it to keep a click from
  * selecting). The header sticks while the rows scroll: give the table a height. All rows are drawn; for very long data page
- * it with `camo-pagination`.
+ * it with `camo-pagination`. With `column-controls` the user arranges the columns: drag a header's end edge to resize
+ * (double-click fits the content), drag a header to reorder, and a right-click (or Shift+F10) on a header hides columns.
+ * On a focused header Left and Right move between headers, Alt+Left and Alt+Right move the column and Ctrl+Left and
+ * Ctrl+Right resize it. The arrangement is the `columnState` property, which the app can persist.
  *
  * @tagname camo-data-table
+ * @attr {"filter"|"jump"} speed-search - Typing on a row searches the columns' text: `filter` (or empty) hides rows with
+ *   no match, `jump` moves to them. Up and Down go between matches and Escape clears.
+ * @fires {CustomEvent<CamoSearchChangeDetail>} camo-search-change - The searched text changed.
  * @slot empty - Shown in the body when there are no rows.
  * @slot footer - Under the table: a pagination.
  * @attr {string} caption - Names the table for screen readers (required).
  * @attr {boolean} selectable - A checkbox column selects rows (the contract's non-null `selection`).
  * @attr {boolean} loading - Shows a progress circle, and the table is busy.
+ * @attr {boolean} column-controls - The user can resize, reorder and hide columns.
+ * @fires {CustomEvent<CamoColumnState>} camo-columns-change - The user arranged the columns.
  * @fires {CustomEvent<CamoSortChangeDetail>} camo-sort-change - A sortable header was pressed.
  * @fires {CustomEvent<CamoBeforeChangeDetail>} camo-before-change - Cancelable, before the selection changes.
  * @fires change - The selection changed; read `selection`.
@@ -71,9 +100,54 @@ export class CamoDataTable extends LitElement {
     rowKey: { attribute: false },
     sort: { attribute: false },
     selection: { attribute: false },
+    speedSearch: { type: String, attribute: "speed-search" },
+    columnControls: { type: Boolean, attribute: "column-controls", reflect: true },
+    columnState: { attribute: false },
+    drop: { state: true },
+    chosen: { state: true },
   };
 
-  static override styles: CSSResult = css``;
+  static override styles: CSSResult = css`
+    th[data-key] {
+      position: relative;
+    }
+    .sticky th[data-key] {
+      position: sticky;
+    }
+    th[data-key]:focus-visible {
+      outline: 2px solid var(--camo-color-primary);
+      outline-offset: -2px;
+    }
+    .resize {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      inline-size: 8px;
+      cursor: col-resize;
+      touch-action: none;
+    }
+    .resize:hover,
+    .resize[data-active] {
+      box-shadow: inset -2px 0 var(--camo-color-primary);
+    }
+    th[data-drop] {
+      background: color-mix(in srgb, var(--camo-color-primary) 16%, var(--dt-head));
+    }
+  `;
+
+  /** The user can resize, reorder and hide columns. */
+  declare columnControls: boolean;
+  /** The arrangement: the app may set it and persist it. */
+  declare columnState: CamoColumnState;
+  declare protected drop: string | null;
+  declare protected chosen: string | null;
+  #head = 0;
+  #moved = false;
+
+  /** `filter` (or empty) or `jump`: typing on a row searches the text of the columns. */
+  declare speedSearch: CamoSpeedSearchMode | "" | null;
+  readonly #search = new SpeedSearch(this);
+  #hits = new Map<number, Map<string, CamoMatchRanges>>();
 
   declare caption: string;
   declare selectable: boolean;
@@ -99,9 +173,215 @@ export class CamoDataTable extends LitElement {
     this.rowKey = "id";
     this.sort = null;
     this.selection = new Set();
+    this.speedSearch = null;
+    this.columnControls = false;
+    this.columnState = {};
+    this.drop = null;
+    this.chosen = null;
     this.addEventListener("click", this.#onClick);
     this.addEventListener("keydown", this.#onKey);
     this.addEventListener("focusin", this.#onFocusIn);
+    if (isServer) return;
+    onContextRequest(this, (x, y, path) => {
+      const key = this.#headOf(path);
+      if (!this.columnControls || key === null) return false;
+      void this.#openMenu(key, pointAnchor(x, y, deepActive()));
+      return true;
+    });
+  }
+
+  /** The columns drawn: all of them, or as the user arranged them. */
+  #columns(): readonly TableColumn[] {
+    return this.columnControls ? visibleColumns(this.columns, this.columnState) : this.columns;
+  }
+
+  #headOf(path: EventTarget[]): string | null {
+    const head = path.find((n) => n instanceof HTMLElement && n.tagName === "TH") as
+      HTMLElement | undefined;
+    return head?.dataset["key"] ?? null;
+  }
+
+  #heads(): HTMLElement[] {
+    return [...(this.renderRoot?.querySelectorAll<HTMLElement>("th[data-key]") ?? [])];
+  }
+
+  #arrange(next: CamoColumnState): void {
+    if (next === this.columnState) return;
+    this.columnState = next;
+    this.dispatchEvent(
+      new CustomEvent<CamoColumnState>("camo-columns-change", {
+        detail: next,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  #column(key: string): TableColumn | undefined {
+    return this.columns.find((c) => c.key === key);
+  }
+
+  #resize(key: string, width: number): void {
+    const column = this.#column(key);
+    if (column !== undefined && column.resizable !== false)
+      this.#arrange(resizeColumn(this.columnState, column, width));
+  }
+
+  // The widest content of the rows drawn, header included.
+  #fit(key: string): void {
+    const at = this.#heads().findIndex((h) => h.dataset["key"] === key);
+    const place = at + (this.selectable ? 1 : 0);
+    const range = document.createRange();
+    let widest = 0;
+    for (const row of this.renderRoot.querySelectorAll("tr")) {
+      const cell = row.children[place];
+      if (cell === undefined) continue;
+      range.selectNodeContents(cell.querySelector(".sortable") ?? cell);
+      const style = getComputedStyle(cell);
+      widest = Math.max(
+        widest,
+        range.getBoundingClientRect().width +
+          Number.parseFloat(style.paddingLeft) +
+          Number.parseFloat(style.paddingRight),
+      );
+    }
+    this.#resize(key, Math.ceil(widest) + 1);
+  }
+
+  async #openMenu(key: string, anchor: HTMLElement): Promise<void> {
+    const menu = this.renderRoot.querySelector<CamoMenu>("camo-menu");
+    if (menu === null) return;
+    if (menu.open) {
+      menu.hide();
+      await menu.updateComplete;
+    }
+    this.chosen = key;
+    await this.updateComplete;
+    menu.anchorElement = anchor;
+    await menu.show("first");
+  }
+
+  // A press on a header's end edge resizes; elsewhere on it, a drag reorders.
+  readonly #onHeadPointer = (event: PointerEvent): void => {
+    const path = event.composedPath() as Element[];
+    const key = this.#headOf(path);
+    this.#moved = false;
+    if (!this.columnControls || key === null || event.button !== 0) return;
+    const head = this.#heads().find((h) => h.dataset["key"] === key)!;
+    const resizing = path.some((n) => n instanceof Element && n.classList.contains("resize"));
+    const column = this.#column(key)!;
+    if (!resizing && (column.reorderable === false || event.pointerType === "touch")) return;
+    const start = event.clientX;
+    const width = head.getBoundingClientRect().width;
+    const direction = getComputedStyle(this).direction === "rtl" ? -1 : 1;
+    if (resizing) event.preventDefault();
+    const over = (x: number): string | null =>
+      this.#heads().find((h) => {
+        const box = h.getBoundingClientRect();
+        return x >= box.left && x < box.right;
+      })?.dataset["key"] ?? null;
+    const move = (e: PointerEvent): void => {
+      if (resizing) {
+        this.#moved = true;
+        this.#resize(key, width + (e.clientX - start) * direction);
+      } else if (this.#moved || Math.abs(e.clientX - start) >= 6) {
+        this.#moved = true;
+        this.drop = over(e.clientX);
+      }
+    };
+    const end = (e: PointerEvent): void => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      const target = this.drop;
+      this.drop = null;
+      if (!resizing && e.type === "pointerup" && target !== null && target !== key) {
+        const to = this.#columns().findIndex((c) => c.key === target);
+        this.#arrange(moveColumn(this.columns, this.columnState, key, to));
+      }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  };
+
+  readonly #onHeadDouble = (event: Event): void => {
+    const path = event.composedPath() as Element[];
+    const key = this.#headOf(path);
+    if (key !== null && path.some((n) => n instanceof Element && n.classList.contains("resize")))
+      this.#fit(key);
+  };
+
+  /** A key on a focused header, with `column-controls`; true when it was one of ours. */
+  #onHeadKey(event: KeyboardEvent): boolean {
+    const from = event.composedPath()[0] as HTMLElement;
+    const key = from.tagName === "TH" ? from.dataset["key"] : undefined;
+    if (!this.columnControls || key === undefined) return false;
+    const heads = this.#heads();
+    const at = heads.indexOf(from);
+    if (event.key === "Enter" || event.key === " ") {
+      from.querySelector<HTMLElement>(".sortable")?.click();
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      const rtl = getComputedStyle(this).direction === "rtl";
+      const step = (event.key === "ArrowRight") !== rtl ? 1 : -1;
+      if (event.ctrlKey || event.metaKey)
+        this.#resize(key, from.getBoundingClientRect().width + step * COLUMN_STEP);
+      else if (event.altKey) {
+        if (this.#column(key)?.reorderable !== false)
+          this.#arrange(moveColumn(this.columns, this.columnState, key, at + step));
+        this.#refocus(key);
+      } else this.#refocus(heads[at + step]?.dataset["key"] ?? key);
+    } else if (event.key === "ArrowDown") {
+      this.#rowEls()[Math.min(this.#active, this.#rowEls().length - 1)]?.focus();
+    } else return false;
+    event.preventDefault();
+    return true;
+  }
+
+  #refocus(key: string): void {
+    this.#head = Math.max(
+      this.#columns().findIndex((c) => c.key === key),
+      0,
+    );
+    this.requestUpdate();
+    void this.updateComplete.then(() =>
+      this.#heads()
+        .find((h) => h.dataset["key"] === key)
+        ?.focus(),
+    );
+  }
+
+  #columnMenu(): TemplateResult {
+    const key = this.chosen ?? "";
+    const hidden = new Set(this.columnState.hidden ?? []);
+    const shown = this.#columns().length;
+    return html`<camo-menu style="display: contents" .manual=${true}>
+      <camo-menu-item
+        text="Hide column"
+        ?disabled=${shown <= 1 || this.#column(key)?.hideable === false}
+        @click=${(): void => this.#arrange(hideColumn(this.columns, this.columnState, key))}
+      ></camo-menu-item>
+      <camo-menu-submenu text="Columns">
+        ${this.columns.map(
+          (c) => html`<camo-menu-item
+            text=${c.header}
+            checkable
+            .checked=${!hidden.has(c.key)}
+            ?disabled=${c.hideable === false || (shown <= 1 && !hidden.has(c.key))}
+            @click=${(): void =>
+              this.#arrange(
+                hidden.has(c.key)
+                  ? showColumn(this.columnState, c.key)
+                  : hideColumn(this.columns, this.columnState, c.key),
+              )}
+          ></camo-menu-item>`,
+        )}
+      </camo-menu-submenu>
+      <camo-menu-item
+        text="Reset widths"
+        @click=${(): void => this.#arrange({ ...this.columnState, widths: {} })}
+      ></camo-menu-item>
+    </camo-menu>`;
   }
 
   #key(row: unknown, index: number): string {
@@ -151,6 +431,11 @@ export class CamoDataTable extends LitElement {
   }
 
   readonly #onClick = (event: Event): void => {
+    // The release of a resize or a reorder is not a click.
+    if (this.#moved) {
+      this.#moved = false;
+      return;
+    }
     const path = event.composedPath() as HTMLElement[];
     const part = path.find((n) => n instanceof HTMLElement && n.dataset?.["part"] !== undefined);
     const row = path.find(
@@ -201,10 +486,67 @@ export class CamoDataTable extends LitElement {
     if (row !== undefined) this.#active = Number(row.dataset["index"]);
   };
 
+  /** The rows shown, each with its place in `rows`; a filtering search hides those with no match. */
+  #shown(): { row: unknown; index: number }[] {
+    const all = this.rows.map((row, index) => ({ row, index }));
+    this.#hits = new Map();
+    const query = this.#search.query;
+    const mode = speedModeOf(this.speedSearch);
+    if (query === "" || mode === null) return all;
+    for (const { row, index } of all) {
+      for (const column of this.#columns()) {
+        const value = this.#cell(column, row);
+        if (typeof value !== "string" && typeof value !== "number") continue;
+        const match = camoMatch(query, String(value));
+        if (match === null) continue;
+        const cells = this.#hits.get(index) ?? new Map<string, CamoMatchRanges>();
+        this.#hits.set(index, cells.set(column.key, match.ranges));
+      }
+    }
+    return mode === "jump" ? all : all.filter(({ index }) => this.#hits.has(index));
+  }
+
+  async #onSearch(event: KeyboardEvent, rows: HTMLElement[], at: number): Promise<void> {
+    const index = Number(rows[at]!.dataset["index"]);
+    if (!this.#search.key(event)) return;
+    this.performUpdate();
+    await this.updateComplete;
+    const after = this.#rowEls();
+    const places = after.map((r) => Number(r.dataset["index"]));
+    const hit = after.findIndex((_, i) => places[i]! >= index && this.#hits.has(places[i]!));
+    const first = after.findIndex((_, i) => this.#hits.has(places[i]!));
+    const next = hit >= 0 ? hit : first >= 0 ? first : Math.max(places.indexOf(index), 0);
+    // With nothing left the header keeps the keys, so Backspace still works.
+    if (after.length === 0) this.renderRoot.querySelector<HTMLElement>("table")?.focus();
+    else after[next]?.focus();
+  }
+
   readonly #onKey = (event: KeyboardEvent): void => {
+    if (this.#onHeadKey(event)) return;
     const rows = this.#rowEls();
     const at = rows.findIndex((r) => r === (event.composedPath()[0] as HTMLElement));
+    const onTable = (event.composedPath()[0] as HTMLElement).tagName === "TABLE";
+    if (onTable && speedModeOf(this.speedSearch) !== null) {
+      this.#search.key(event);
+      return;
+    }
     if (at < 0) return; // a key on a header button or a checkbox is theirs
+    if (speedModeOf(this.speedSearch) !== null) {
+      const searching = this.#search.query !== "";
+      if (searching && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        for (let i = at + step; i >= 0 && i < rows.length; i += step)
+          if (this.#hits.has(Number(rows[i]!.dataset["index"]))) return rows[i]!.focus();
+        return;
+      }
+      if (event.key === "Escape" || event.key === "Backspace" || event.key.length === 1) {
+        if (!(event.key === " " && !searching) && !event.ctrlKey && !event.metaKey) {
+          void this.#onSearch(event, rows, at);
+          return;
+        }
+      }
+    }
     let next: number;
     switch (event.key) {
       case "ArrowDown":
@@ -245,6 +587,13 @@ export class CamoDataTable extends LitElement {
   }
 
   override updated(): void {
+    if (this.columnControls) {
+      const heads = this.#heads();
+      heads.forEach((head, i) => {
+        head.setAttribute("tabindex", i === Math.min(this.#head, heads.length - 1) ? "0" : "-1");
+        head.querySelector(".sortable")?.setAttribute("tabindex", "-1");
+      });
+    }
     // One row is in the tab order: the one that had focus, or the first.
     const rows = this.#rowEls();
     rows.forEach((row, i) =>
@@ -259,15 +608,23 @@ export class CamoDataTable extends LitElement {
   }
 
   #table(sortIcon: TemplateResult): TemplateResult {
+    const shown = this.#shown();
     const keys = this.rows.map((row, i) => this.#key(row, i));
     const selectedCount = keys.filter((k) => this.#sel().has(k)).length;
     const all = keys.length > 0 && selectedCount === keys.length;
     const some = selectedCount > 0 && !all;
+    const columns = this.#columns();
+    const controls = this.columnControls;
+    const width = (c: TableColumn): string => {
+      const set = controls ? this.columnState.widths?.[c.key] : undefined;
+      return set !== undefined ? `${set}px` : (c.width ?? "");
+    };
     return html`<table
       role="grid"
       aria-label=${this.caption === "" ? nothing : this.caption}
-      aria-rowcount=${this.rows.length + 1}
-      aria-colcount=${this.columns.length + (this.selectable ? 1 : 0)}
+      aria-rowcount=${shown.length + 1}
+      tabindex=${speedModeOf(this.speedSearch) !== null && shown.length === 0 ? "0" : nothing}
+      aria-colcount=${columns.length + (this.selectable ? 1 : 0)}
       aria-multiselectable=${this.selectable ? "true" : nothing}
       aria-busy=${this.loading ? "true" : nothing}
     >
@@ -276,9 +633,12 @@ export class CamoDataTable extends LitElement {
       </caption>
       <colgroup>
         ${this.selectable ? html`<col style="width: 48px" />` : nothing}
-        ${this.columns.map((c) => html`<col style=${c.width === undefined ? "" : `width: ${c.width}`} />`)}
+        ${columns.map((c) => html`<col style=${width(c) === "" ? "" : `width: ${width(c)}`} />`)}
       </colgroup>
-      <thead>
+      <thead
+        @pointerdown=${this.#onHeadPointer}
+        @dblclick=${this.#onHeadDouble}
+      >
         <tr>
           ${
             this.selectable
@@ -293,10 +653,13 @@ export class CamoDataTable extends LitElement {
                 </th>`
               : nothing
           }
-          ${this.columns.map((c) => {
+          ${columns.map((c) => {
             const sorted = this.sort?.columnKey === c.key ? this.sort : null;
             return html`<th
               scope="col"
+              data-key=${controls ? c.key : nothing}
+              data-drop=${this.drop === c.key ? "true" : nothing}
+              aria-keyshortcuts=${controls ? "Shift+F10 Alt+ArrowLeft Alt+ArrowRight Control+ArrowLeft Control+ArrowRight" : nothing}
               class=${c.align ?? "start"}
               aria-sort=${sorted === null ? (c.sortable ? "none" : nothing) : sorted.ascending ? "ascending" : "descending"}
             >
@@ -306,22 +669,22 @@ export class CamoDataTable extends LitElement {
                       ${c.header}${sortIcon}
                     </button>`
                   : c.header
-              }
+              }${controls && c.resizable !== false ? html`<span class="resize" aria-hidden="true"></span>` : nothing}
             </th>`;
           })}
         </tr>
       </thead>
       <tbody>
         ${repeat(
-          this.rows,
-          (row, i) => this.#key(row, i),
-          (row, i) => {
+          shown,
+          ({ row, index }) => this.#key(row, index),
+          ({ row, index: i }, place) => {
             const key = this.#key(row, i);
             const selected = this.#sel().has(key);
             return html`<tr
               data-key=${key}
               data-index=${i}
-              aria-rowindex=${i + 2}
+              aria-rowindex=${place + 2}
               aria-selected=${this.selectable ? (selected ? "true" : "false") : nothing}
               tabindex="-1"
             >
@@ -337,7 +700,13 @@ export class CamoDataTable extends LitElement {
                     </td>`
                   : nothing
               }
-              ${this.columns.map((c) => html`<td class=${c.align ?? "start"}>${this.#cell(c, row)}</td>`)}
+              ${columns.map((c) => {
+                const value = this.#cell(c, row);
+                const ranges = this.#hits.get(i)?.get(c.key);
+                return html`<td class=${c.align ?? "start"}>
+                  ${ranges === undefined ? value : highlighted(String(value), ranges)}
+                </td>`;
+              })}
             </tr>`;
           },
         )}
@@ -350,24 +719,29 @@ export class CamoDataTable extends LitElement {
     if (skin === undefined) return html`${this.#table(html``)}`;
     const renderer = skin.dataTable;
     const style = renderer.defaults(tokens);
+    const search = speedModeOf(this.speedSearch) === null;
     const sortIcon = html`<svg viewBox=${style.sortIcon.viewBox} aria-hidden="true"><path d=${/d="([^"]+)"/.exec(style.sortIcon.svg)?.[1] ?? ""}></path></svg>`;
-    return html`${cssBlock(renderer.styles)}${renderer.render({
-      state: {
-        columnCount: this.columns.length,
-        rowCount: this.rows.length,
-        selectable: this.selectable,
-        loading: this.loading,
-        empty: this.rows.length === 0,
-        caption: this.caption,
+    return html`${cssBlock(renderer.styles, search ? "" : ":host { position: relative; }")}${renderer.render(
+      {
+        state: {
+          columnCount: this.#columns().length,
+          rowCount: this.rows.length,
+          selectable: this.selectable,
+          loading: this.loading,
+          empty: this.rows.length === 0,
+          caption: this.caption,
+        },
+        slots: SLOTS,
+        theme: tokens,
+        style,
+        skin,
+        nodes: {
+          table: html`<camo-scrollbar embedded orientation="both">${this.#table(sortIcon)}</camo-scrollbar>`,
+          loading: html`<camo-progress-circle label="Loading"></camo-progress-circle>`,
+        },
       },
-      slots: SLOTS,
-      theme: tokens,
-      style,
-      skin,
-      nodes: {
-        table: this.#table(sortIcon),
-        loading: html`<camo-progress-circle label="Loading"></camo-progress-circle>`,
-      },
-    })}`;
+    )}${search ? nothing : this.#search.overlay(this.#hits.size)}${
+      this.columnControls ? this.#columnMenu() : nothing
+    }`;
   }
 }

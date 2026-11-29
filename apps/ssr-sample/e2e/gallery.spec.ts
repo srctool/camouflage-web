@@ -26,6 +26,9 @@ const BROWSER_ONLY: Record<string, string> = {
   "top-bar-title-content": "whether the title is replaced is read from the children",
   select: "the chosen label is read from the options (set selected-label for a server)",
   "toolbar-overflow": "what folds into the menu is measured",
+  "adaptive-navigation":
+    "the window size is measured (a server draws the rail of an expanded window)",
+  "dock-layout": "the tool windows are read from the children",
   breadcrumb: "the trail is read from the children",
   "breadcrumb-overflow": "the trail is read from the children",
   "breadcrumb-max": "the trail is read from the children",

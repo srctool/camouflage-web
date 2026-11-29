@@ -2,8 +2,9 @@
 
 An audit for W10, against Kotlin `v0.2.0` (2026-11-21) and Flutter `0.2.0`.
 
-**Result: the web library is not at parity.** Its releases stay `0.x.y-alpha.N` (the release check refuses a plain
-version until `camouflage.parity` is set in the root `package.json`).
+**Result (updated after W10): every component Kotlin and Flutter 0.2.0 have is now on the web.** The differences below
+remain. Releases stay `0.x.y-alpha.N` until `camouflage.parity` is set in the root `package.json`, which has not been
+done: it is a release decision.
 
 ## What was checked
 
@@ -15,16 +16,8 @@ version until `camouflage.parity` is set in the root `package.json`).
 
 ## Missing on the web
 
-| Missing                                                                    | In Kotlin and Flutter since | Note                                                                                  |
-| -------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
-| Dock layout                                                                | 0.2.0                       | left out of W9's scope (a later desktop tool)                                         |
-| Document tabs                                                              | 0.2.0                       | as above                                                                              |
-| Command palette                                                            | 0.2.0                       | as above                                                                              |
-| Speed search (tree, table, menu) and its matcher                           | 0.2.0                       | as above                                                                              |
-| Resizable, hideable and reorderable table columns                          | 0.2.0                       | not in the web plan                                                                   |
-| Skin-drawn scrollbars inside trees, tables, paged lists, menus and selects | 0.2.0                       | the web has `camo-scrollbar`; its own containers use the platform bar in theme colors |
-| Context menus (right click)                                                | 0.1.0                       |                                                                                       |
-| Adaptive navigation (bar, rail or drawer by window size)                   | 0.1.0                       | the three exist; nothing switches between them                                        |
+Nothing in the component list. The eight gaps the W10 audit found (dock layout, document tabs, command palette, speed
+search, table columns, drawn scrollbars in Camouflage's own containers, context menus, adaptive navigation) are built.
 
 ## Smaller differences
 
@@ -38,6 +31,12 @@ version until `camouflage.parity` is set in the root `package.json`).
 | Density                     | also a `density` attribute on the provider                                                        | the theme's option only  |
 | Colors                      | Fluent dark error text and light warning, Carbon dark error and inverse link changed for contrast | the published values     |
 | Material switch             | no thumb icons                                                                                    | thumb icons              |
+| Drawn scrollbars            | in tables, selects and menus; a tree or paged list scrolls inside the app's `camo-scrollbar`      | inside every one         |
+| Document tabs               | close and move are keys and a pointer button hidden from assistive technology                     | per-tab semantic actions |
+| Table columns               | header keys and the header menu; no per-header semantic actions                                   | semantic actions         |
+| Command palette             | each source returns at most `limit` rows; the list is not virtualized                             | virtualized              |
+| Dock layout                 | windows stacked on an edge share it equally, with no divider between them                         | resizable stacks         |
+| Speed search, adaptive nav  | strings are English; breakpoints are the provider's window size classes                           | theme strings and fields |
 | Fluent dialog               | no close button                                                                                   | optional                 |
 
 ## Platform differences
@@ -52,11 +51,9 @@ version until `camouflage.parity` is set in the root `package.json`).
 
 ## Follow-ups to open
 
-1. Dock layout, document tabs, command palette and speed search (one card each, as srctool/camouflage#72 to #76).
-2. Table column resizing, hiding and reordering.
-3. Drawn scrollbars inside Camouflage's own scroll containers.
-4. Context menus.
-5. Adaptive navigation.
-6. Measure Liquid Glass on a mid-range device.
-7. Run the Tauri sample on Windows and Linux.
-8. A shared scenario list for the Kotlin and Flutter screenshot suites.
+1. Dividers between tool windows stacked on one edge.
+2. Theme fields and strings for speed search, document tabs and the command palette.
+3. Per-tab and per-header actions for assistive technology.
+4. Measure Liquid Glass on a mid-range device.
+5. Run the Tauri sample on Windows and Linux.
+6. A shared scenario list for the Kotlin and Flutter screenshot suites.

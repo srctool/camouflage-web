@@ -1,4 +1,3 @@
-import { themedScrollbar } from "../style.ts";
 import { LitElement, css, html, isServer, nothing } from "lit";
 import type {
   CSSResult,
@@ -113,15 +112,16 @@ export class CamoSelect extends CamoPickerField {
 
   static override styles: CSSResultGroup = [
     CamoPickerField.styles,
-    themedScrollbar(".panel"),
     css`
       .panel {
         align-items: stretch;
         padding: var(--camo-spacing-s);
         gap: var(--camo-spacing-s);
         max-block-size: min(60vh, 24rem);
-        overflow: auto;
         box-sizing: border-box;
+      }
+      camo-scrollbar {
+        flex: 1 1 auto;
       }
       .q {
         box-sizing: border-box;
@@ -398,6 +398,7 @@ export class CamoSelect extends CamoPickerField {
           />`
           : nothing
       }
+      <camo-scrollbar embedded>
       <div class="list" role="listbox" aria-label=${this.panelLabel()}>
         ${repeat(
           options,
@@ -431,6 +432,7 @@ export class CamoSelect extends CamoPickerField {
         ${note}
       </div>
       <div class="sentinel" style="block-size: 1px"></div>
+      </camo-scrollbar>
     </div>`;
   }
 }

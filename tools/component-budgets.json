@@ -22,7 +22,7 @@
   "CamoChip": 16500,
   "CamoChipGroup": 16500,
   "CamoControl": 7000,
-  "CamoDataTable": 13500,
+  "CamoDataTable": 18000,
   "CamoDatePicker": 14000,
   "CamoDialog": 11000,
   "CamoDivider": 11000,
@@ -42,6 +42,14 @@
   "CamoMenuGroup": 14000,
   "CamoMenuItem": 14000,
   "CamoMenuSubmenu": 14000,
+  "CamoContextMenuArea": 14000,
+  "CamoDockLayout": 16000,
+  "CamoToolWindow": 16000,
+  "CamoCommandPalette": 16000,
+  "CamoDocumentTabs": 16500,
+  "CamoDocumentTab": 16500,
+  "CamoHighlightedText": 14000,
+  "CamoAdaptiveNavigation": 14000,
   "CamoModal": 8500,
   "CamoModalDrawer": 14500,
   "CamoModalSideSheet": 14500,
@@ -87,5 +95,5 @@
   "CamoToolbar": 13500,
   "CamoTooltip": 11000,
   "CamoTopBar": 10500,
-  "CamoTree": 13500
+  "CamoTree": 15200
 }

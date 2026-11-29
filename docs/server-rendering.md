@@ -28,6 +28,8 @@ Bundle it as **one file**, or make sure Lit cannot load before the hydration sup
 | A breadcrumb                                                                           | the trail is read from its children       |                                  |
 | A carousel's controls and dots, a toolbar's overflow menu, an avatar group's "+N"      | they count children or measure            |                                  |
 | A scrollbar's thumb, a chart's label thinning                                          | measured                                  |                                  |
+| A dock layout's tool windows                                                           | they are read from its children           |                                  |
+| Adaptive navigation at the window's real size                                          | a server doesn't know it: it draws a rail | set the provider's `window-size` |
 | A slotted image that loads or fails                                                    | only the browser tries it                 |                                  |
 
 Capabilities that only script can tell (SVG refraction, a window material) are applied after hydration. A mouse or

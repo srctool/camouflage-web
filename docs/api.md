@@ -47,6 +47,33 @@ between headers, Home and End jump to the first and last.
 | --------- | ---------------------- |
 | (default) | The `camo-accordion`s. |
 
+### `<camo-adaptive-navigation>`
+
+`<camo-adaptive-navigation value="home" label="Main"><camo-nav-item slot="items" value="home" label="Home" icon="home"></camo-nav-item><main>…</main></camo-adaptive-navigation>`
+
+One set of destinations around a screen, drawn as the window's width asks: a navigation bar under the content on a
+compact window, a rail beside it on a medium or expanded one, and a permanent drawer on a large one. The widths are
+the provider's window size classes (600, 840 and 1200 px). Only the navigation changes: the content stays where it is,
+so it keeps its state, and the items keep the selection. It fills its container's height.
+
+| Attribute  | Type             | Description                                               |
+| ---------- | ---------------- | --------------------------------------------------------- |
+| `value`    | `string`         | The selected item's value.                                |
+| `label`    | `string \| null` | The landmark's name ("Main").                             |
+| `disabled` | `boolean`        | Disables every item (the contract's `enabled`, inverted). |
+
+| Slot      | Description                                                              |
+| --------- | ------------------------------------------------------------------------ |
+| `items`   | The `camo-nav-item`s (3 to 5 if it can be a bar).                        |
+| `header`  | A FAB or a logo, above the rail's or the drawer's items; a bar has none. |
+| (default) | The current destination's screen.                                        |
+
+| Event                | Description                                 |
+| -------------------- | ------------------------------------------- |
+| `camo-before-change` | Cancelable, before the selection changes.   |
+| `change`             | The user picked another item; read `value`. |
+| `camo-reselect`      | The user picked the current item again.     |
+
 ### `<camo-avatar>`
 
 `<camo-avatar name="Dwiki Riyadi" presence="online"><img slot="image" src="…" alt=""></camo-avatar>`
@@ -426,6 +453,52 @@ focus scrolls into view). Form-associated: single submits `value`, multiple one 
 | `input`              | The selection changed.                    |
 | `change`             | The selection changed.                    |
 
+### `<camo-command-palette>`
+
+`<camo-command-palette label="Find action"></camo-command-palette>` with `palette.sources = […]; palette.open = true`
+
+A popup at the top of the window: one field and the results of its sources, grouped. Up and Down move through every
+row, Tab and Shift+Tab jump between groups, Enter runs the row (the palette closes first) and Escape closes. With an
+empty query each source lists what was run recently (`recent`, which the app can persist) before the rest. What opens
+it (Ctrl+K, a double Shift) is the app's. The field is a combobox that controls a listbox.
+
+| Attribute     | Type             | Description                          |
+| ------------- | ---------------- | ------------------------------------ |
+| `open`        | `boolean`        | Whether it is shown.                 |
+| `label`       | `string \| null` | The accessible name ("Find action"). |
+| `placeholder` | `string`         | What the empty field says.           |
+| `groups`      | `Group[]`        |                                      |
+| `active`      | `number`         |                                      |
+
+| Event          | Description    |
+| -------------- | -------------- |
+| `camo-command` | A row was run. |
+| `camo-close`   | It closed.     |
+
+### `<camo-context-menu-area>`
+
+`<camo-context-menu-area><camo-list-item headline="report.pdf"></camo-list-item><camo-menu-item slot="items" text="Copy"></camo-menu-item></camo-context-menu-area>`
+
+A menu for what is inside it: a right-click (or a long press on touch, or the Menu key or Shift+F10 on something
+focused inside) opens the entries in the `items` slot at that point. The browser's own context menu is replaced only
+inside the area. It takes no box of its own. The keys and the entries are `camo-menu`'s, submenus included, and focus
+returns to what had it.
+
+| Attribute  | Type      | Description                                                         |
+| ---------- | --------- | ------------------------------------------------------------------- |
+| `open`     | `boolean` | Whether the menu is shown.                                          |
+| `disabled` | `boolean` | Leaves the browser's own menu (the contract's `enabled`, inverted). |
+
+| Slot      | Description                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------- |
+| (default) | What the menu is for.                                                                       |
+| `items`   | The entries: `camo-menu-item`, `camo-menu-divider`, `camo-menu-group`, `camo-menu-submenu`. |
+
+| Event        | Description      |
+| ------------ | ---------------- |
+| `camo-open`  | The menu opened. |
+| `camo-close` | The menu closed. |
+
 ### `<camo-data-table>`
 
 `<camo-data-table caption="Orders" selectable>` with `table.columns = […]; table.rows = […]`
@@ -438,25 +511,34 @@ A table of records. Set `columns` (`{ key, header, width, align, sortable, cell 
 asks first with the cancelable `camo-before-change`, then fires `change`. One Tab stop into the body; Up, Down, Home and End
 move between rows, Space toggles selection and Enter or a click fires `camo-row-click` (cancel it to keep a click from
 selecting). The header sticks while the rows scroll: give the table a height. All rows are drawn; for very long data page
-it with `camo-pagination`.
+it with `camo-pagination`. With `column-controls` the user arranges the columns: drag a header's end edge to resize
+(double-click fits the content), drag a header to reorder, and a right-click (or Shift+F10) on a header hides columns.
+On a focused header Left and Right move between headers, Alt+Left and Alt+Right move the column and Ctrl+Left and
+Ctrl+Right resize it. The arrangement is the `columnState` property, which the app can persist.
 
-| Attribute    | Type      | Description                                                           |
-| ------------ | --------- | --------------------------------------------------------------------- |
-| `caption`    | `string`  | Names the table for screen readers (required).                        |
-| `selectable` | `boolean` | A checkbox column selects rows (the contract's non-null `selection`). |
-| `loading`    | `boolean` | Shows a progress circle, and the table is busy.                       |
+| Attribute         | Type                                | Description                                                                      |
+| ----------------- | ----------------------------------- | -------------------------------------------------------------------------------- |
+| `speed-search`    | `CamoSpeedSearchMode \| "" \| null` | `filter` (or empty) or `jump`: typing on a row searches the text of the columns. |
+| `caption`         | `string`                            | Names the table for screen readers (required).                                   |
+| `selectable`      | `boolean`                           | A checkbox column selects rows (the contract's non-null `selection`).            |
+| `loading`         | `boolean`                           | Shows a progress circle, and the table is busy.                                  |
+| `column-controls` | `boolean`                           | The user can resize, reorder and hide columns.                                   |
+| `drop`            | `string \| null`                    |                                                                                  |
+| `chosen`          | `string \| null`                    |                                                                                  |
 
 | Slot     | Description                               |
 | -------- | ----------------------------------------- |
 | `empty`  | Shown in the body when there are no rows. |
 | `footer` | Under the table: a pagination.            |
 
-| Event                | Description                                           |
-| -------------------- | ----------------------------------------------------- |
-| `camo-before-change` | Cancelable, before the selection changes.             |
-| `change`             | The selection changed; read `selection`.              |
-| `camo-row-click`     | A row was clicked or Enter pressed on it; cancelable. |
-| `camo-sort-change`   | A sortable header was pressed.                        |
+| Event                 | Description                                           |
+| --------------------- | ----------------------------------------------------- |
+| `camo-columns-change` | The user arranged the columns.                        |
+| `camo-before-change`  | Cancelable, before the selection changes.             |
+| `change`              | The selection changed; read `selection`.              |
+| `camo-row-click`      | A row was clicked or Enter pressed on it; cancelable. |
+| `camo-search-change`  | The searched text changed.                            |
+| `camo-sort-change`    | A sortable header was pressed.                        |
 
 ### `<camo-date-picker>`
 
@@ -537,6 +619,70 @@ headings, not by the line. A vertical divider takes the height of the row it sit
 | ------------- | -------------------- | ---------------------------------------------------------------------------------------- |
 | `orientation` | `DividerOrientation` | The direction of the line.                                                               |
 | `inset`       | `DividerInset`       | Leaves space at the start, or at both ends (the line starts after a list's icon column). |
+
+### `<camo-dock-layout>`
+
+`<camo-dock-layout><camo-tool-window name="files" heading="Files" edge="left">…</camo-tool-window><main>…</main></camo-dock-layout>`
+
+Tool windows around a center, as an IDE has them. Each edge with windows has a stripe of buttons that show and hide
+them; an edge's open windows share its dock, whose divider resizes it (drag, or arrows on the focused divider). A
+window can move to another edge or be maximized. Escape inside a window returns focus to the center, and
+`focusWindow(name)` is for the app's shortcuts. `left` and `right` are the start and end edges. The arrangement is
+`snapshot()`, which the app persists and gives back with `apply()`. Windows appear once scripting runs.
+
+| Attribute | Type               | Description |
+| --------- | ------------------ | ----------- |
+| `state`   | `CamoDockSnapshot` |             |
+| `windows` | `CamoToolWindow[]` |             |
+
+| Slot      | Description |
+| --------- | ----------- |
+| (default) | The center. |
+
+| Event              | Description              |
+| ------------------ | ------------------------ |
+| `camo-dock-change` | The arrangement changed. |
+
+### `<camo-document-tab>`
+
+One tab of a `camo-document-tabs`, drawn by the skin's tab renderer. The bar creates it.
+
+| Attribute  | Type             | Description                    |
+| ---------- | ---------------- | ------------------------------ |
+| `value`    | `string`         | The document's id.             |
+| `label`    | `string`         | The title.                     |
+| `icon`     | `string \| null` | The name of a registered icon. |
+| `selected` | `boolean`        |                                |
+
+| Slot      | Description             |
+| --------- | ----------------------- |
+| (default) | What follows the title. |
+
+### `<camo-document-tabs>`
+
+`<camo-document-tabs label="Open files" value="a"></camo-document-tabs>` with `tabs.documents = [{ id: "a", title: "a.ts" }]`
+
+Tabs for open documents, as an editor has them: each can be closed (its button, a middle click or Delete), reordered by
+dragging or with Alt+Left and Alt+Right, and pinned (`pinned`, at the start). A modified document shows a dot where its
+close button is. When they do not fit, the row scrolls and a button lists every document. The app owns the documents:
+closing only asks (`camo-document-close`), and it chooses what is selected next. `actions` builds a tab's context menu.
+It is a tablist, as `camo-tabs` is; label the content from your layout.
+
+| Attribute     | Type                   | Description                  |
+| ------------- | ---------------------- | ---------------------------- |
+| `value`       | `string`               | The selected document's id.  |
+| `label`       | `string \| null`       | Names the tab list.          |
+| `appearance`  | `Appearance \| null`   | How the skin draws the tabs. |
+| `overflowing` | `boolean`              |                              |
+| `entries`     | `CamoDocumentAction[]` |                              |
+| `listing`     | `boolean`              |                              |
+
+| Event                 | Description                                |
+| --------------------- | ------------------------------------------ |
+| `camo-before-change`  | Cancelable, before the selection changes.  |
+| `change`              | Another document was picked; read `value`. |
+| `camo-document-close` | A tab asks to be closed.                   |
+| `camo-order-change`   | The user reordered the tabs.               |
 
 ### `<camo-fab>`
 
@@ -656,6 +802,19 @@ colors come from the group.
 | Slot   | Description                                     |
 | ------ | ----------------------------------------------- |
 | `icon` | An icon, when the `icon` attribute is not used. |
+
+### `<camo-highlighted-text>`
+
+`<camo-highlighted-text text="featureLogin" query="fLog"></camo-highlighted-text>`
+
+A text with the parts that match `query` marked, for a list the app filters itself (with `camoMatch`). The highlight is
+`--camo-speed-search-highlight-color` and `--camo-speed-search-highlight-text-color`.
+
+| Attribute    | Type            | Description              |
+| ------------ | --------------- | ------------------------ |
+| `text`       | `string`        | What is shown.           |
+| `query`      | `string`        | What was typed.          |
+| `match-kind` | `CamoMatchKind` | How it matches (`auto`). |
 
 ### `<camo-icon>`
 
@@ -779,19 +938,21 @@ Space or Down on the anchor opens it with the first item focused; Up and Down mo
 jumps to the next item starting with it, Enter selects, Escape closes and returns focus to the anchor. Choosing an item
 closes the menu, checkable items too (the app flips `checked` or the group does).
 
-| Attribute | Type      | Description                |
-| --------- | --------- | -------------------------- |
-| `open`    | `boolean` | Whether the menu is shown. |
+| Attribute      | Type      | Description                                                                                          |
+| -------------- | --------- | ---------------------------------------------------------------------------------------------------- |
+| `open`         | `boolean` | Whether the menu is shown.                                                                           |
+| `speed-search` | `boolean` | Typing filters the entries and marks the match, instead of jumping to the next one starting with it. |
 
 | Slot      | Description                                                            |
 | --------- | ---------------------------------------------------------------------- |
 | `anchor`  | The element that opens the menu (a button).                            |
 | (default) | The entries: `camo-menu-item`, `camo-menu-divider`, `camo-menu-group`. |
 
-| Event        | Description      |
-| ------------ | ---------------- |
-| `camo-open`  | The menu opened. |
-| `camo-close` | The menu closed. |
+| Event                | Description                |
+| -------------------- | -------------------------- |
+| `camo-open`          | The menu opened.           |
+| `camo-search-change` | The searched text changed. |
+| `camo-close`         | The menu closed.           |
 
 ### `<camo-menu-divider>`
 
@@ -1306,14 +1467,15 @@ the skin draws one that can be dragged, and pages when its track is pressed; tou
 wheel and the keys scroll the content as always. The drawn bar is not a focus stop and is left out of the
 accessibility tree; the area itself takes focus, so a keyboard can scroll it.
 
-| Attribute     | Type                                               | Description                                      |
-| ------------- | -------------------------------------------------- | ------------------------------------------------ |
-| `orientation` | `ScrollOrientation`                                | Which ways it scrolls (`vertical`).              |
-| `visibility`  | `ScrollbarShow`                                    | When the bar shows; `auto` is the skin's choice. |
-| `label`       | `string \| null`                                   | Names the area, which then is a region.          |
-| `thumbs`      | `Partial<Record<Axis, Thumb & { track: number }>>` |                                                  |
-| `scrolling`   | `boolean`                                          |                                                  |
-| `dragged`     | `Axis \| null`                                     |                                                  |
+| Attribute     | Type                                               | Description                                                                                                                                             |
+| ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `orientation` | `ScrollOrientation`                                | Which ways it scrolls (`vertical`).                                                                                                                     |
+| `visibility`  | `ScrollbarShow`                                    | When the bar shows; `auto` is the skin's choice.                                                                                                        |
+| `label`       | `string \| null`                                   | Names the area, which then is a region.                                                                                                                 |
+| `embedded`    | `boolean`                                          | Inside a component that already moves focus through what scrolls (a menu, a list, a table): the area is then not a tab stop and has no role of its own. |
+| `thumbs`      | `Partial<Record<Axis, Thumb & { track: number }>>` |                                                                                                                                                         |
+| `scrolling`   | `boolean`                                          |                                                                                                                                                         |
+| `dragged`     | `Axis \| null`                                     |                                                                                                                                                         |
 
 | Slot      | Description   |
 | --------- | ------------- |
@@ -1834,6 +1996,29 @@ at once with `instant`. 12 or 24 hour follows the locale unless `hour-cycle` say
 | `input`              | The value changed.                    |
 | `change`             | The value was confirmed.              |
 
+### `<camo-tool-window>`
+
+`<camo-tool-window name="files" heading="Files" icon="folder" edge="left">…</camo-tool-window>`
+
+One panel of a `camo-dock-layout`: a header (the title, hide, maximize and a menu to move it to another edge) over its
+content. Its place and whether it is shown are the layout's.
+
+| Attribute | Type             | Description                                        |
+| --------- | ---------------- | -------------------------------------------------- |
+| `name`    | `string`         | Names it in the layout's state.                    |
+| `heading` | `string`         | The title, and the name of its button on the edge. |
+| `icon`    | `string \| null` | The name of a registered icon for that button.     |
+| `edge`    | `CamoDockEdge`   | Where it starts.                                   |
+
+| Slot      | Description          |
+| --------- | -------------------- |
+| (default) | The panel's content. |
+
+| Event     | Description |
+| --------- | ----------- |
+| `ACTION`  |             |
+| `CHANGED` |             |
+
 ### `<camo-toolbar>`
 
 `<camo-toolbar label="Editor"><camo-icon-button label="Bold" toggle>…</camo-icon-button>…</camo-toolbar>`
@@ -1917,17 +2102,19 @@ One Tab stop; Down and Up move, Right expands (then enters the first child), Lef
 and End jump, a letter jumps to the next label starting with it, Enter and Space select (toggle, with `multi-select`). In
 right-to-left Left and Right swap. Stale keys are ignored. Give it a height if the tree is long.
 
-| Attribute      | Type             | Description                                                    |
-| -------------- | ---------------- | -------------------------------------------------------------- |
-| `caption`      | `string`         | Names the tree for screen readers (required).                  |
-| `multi-select` | `boolean`        | Any number of nodes can be selected; a click or Space toggles. |
-| `focused`      | `string \| null` |                                                                |
+| Attribute      | Type                                | Description                                                                                    |
+| -------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `speed-search` | `CamoSpeedSearchMode \| "" \| null` | `filter` (or empty) or `jump`: typing searches the labels instead of jumping by first letters. |
+| `caption`      | `string`                            | Names the tree for screen readers (required).                                                  |
+| `multi-select` | `boolean`                           | Any number of nodes can be selected; a click or Space toggles.                                 |
+| `focused`      | `string \| null`                    |                                                                                                |
 
 | Event                  | Description                                   |
 | ---------------------- | --------------------------------------------- |
 | `camo-expanded-change` | A node expanded or collapsed.                 |
 | `camo-selected-change` | The selection changed.                        |
 | `camo-load-children`   | A node that is not loaded was expanded, once. |
+| `camo-search-change`   | The searched text changed.                    |
 
 ## @srctool/camouflage-charts
 

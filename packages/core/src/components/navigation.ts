@@ -97,7 +97,7 @@ export class CamoNavItem extends LitElement {
     if (
       !isServer &&
       this.closest(
-        "camo-navigation-bar, camo-navigation-rail, camo-navigation-drawer, camo-modal-drawer",
+        "camo-navigation-bar, camo-navigation-rail, camo-navigation-drawer, camo-modal-drawer, camo-adaptive-navigation",
       ) === null
     )
       this.setAttribute("tabindex", this.disabled ? "-1" : "0");

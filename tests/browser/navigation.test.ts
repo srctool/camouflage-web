@@ -1,5 +1,5 @@
 import { inspectAria } from "@srctool/camouflage-core";
-import { userEvent } from "vitest/browser";
+import { page as browser, userEvent } from "vitest/browser";
 import { describe, expect, it } from "vitest";
 import { registerDemoIcons } from "../../scenarios/icons.ts";
 import { mount, settled, SKINS, traits } from "./helpers.ts";
@@ -449,5 +449,62 @@ describe.each(SKINS)("camo-modal-drawer under %s", (skin) => {
     fire("pointerup", box.right - box.width * 0.6);
     await tick(100);
     expect(el.open).toBe(false);
+  });
+});
+
+describe.each(SKINS)("adaptive navigation under %s", (skin) => {
+  const ITEMS = ["home", "mail", "people"]
+    .map(
+      (v) => `<camo-nav-item slot="items" value="${v}" label="${v}" icon="home"></camo-nav-item>`,
+    )
+    .join("");
+
+  it("is a bar, a rail or a drawer by window size, keeping the selection and the content", async () => {
+    const root = mount(
+      `<camo-provider skin="${skin}" style="display:block;height:400px">
+        <camo-adaptive-navigation value="home" label="Main">${ITEMS}<input id="field" value=""></camo-adaptive-navigation></camo-provider>`,
+    );
+    await settled(root);
+    const before = { width: window.innerWidth, height: window.innerHeight };
+    const nav = root.querySelector<HTMLElement & { value: string; shadowRoot: ShadowRoot }>(
+      "camo-adaptive-navigation",
+    )!;
+    const items = [
+      ...root.querySelectorAll<HTMLElement & { selected: boolean; placement: string }>(
+        "camo-nav-item",
+      ),
+    ];
+    const field = root.querySelector<HTMLInputElement>("#field")!;
+    field.value = "typed";
+    let changes = 0;
+    nav.addEventListener("change", () => changes++);
+
+    for (const [width, tag, placement] of [
+      [420, "camo-navigation-bar", "bar"],
+      [700, "camo-navigation-rail", "rail"],
+      [1280, "camo-navigation-drawer", "drawer"],
+      [420, "camo-navigation-bar", "bar"],
+    ] as const) {
+      await browser.viewport(width, 700);
+      await settled(root);
+      await new Promise((r) => setTimeout(r, 80));
+      expect(nav.shadowRoot.querySelector(".chrome")!.localName).toBe(tag);
+      expect(items.map((i) => i.placement)).toEqual([placement, placement, placement]);
+      expect(items.filter((i) => i.selected)).toHaveLength(1);
+      expect(items.filter((i) => i.tabIndex === 0)).toHaveLength(1);
+      const content = field.getBoundingClientRect();
+      const item = items[0]!.getBoundingClientRect();
+      if (placement === "bar") expect(item.top).toBeGreaterThan(content.top);
+      else expect(item.left).toBeLessThan(content.left);
+      const next = items[(items.findIndex((i) => i.selected) + 1) % 3]!;
+      const count = changes;
+      next.click();
+      await settled(root);
+      expect(next.selected).toBe(true);
+      expect(nav.value).toBe(next.getAttribute("value"));
+      expect(changes).toBe(count + 1);
+    }
+    expect(field.value).toBe("typed");
+    await browser.viewport(before.width, before.height);
   });
 });

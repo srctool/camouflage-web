@@ -709,6 +709,8 @@ export interface MenuItemState {
   /** The entry opens another menu: it draws a chevron at the end. */
   hasSubmenu: boolean;
   submenuOpen: boolean;
+  /** The parts of the text a speed search matched. */
+  matches?: readonly (readonly [number, number])[];
 }
 
 export interface MenuItemStyle {
@@ -1461,6 +1463,8 @@ export interface TreeNodeState {
   selected: boolean;
   label: string;
   icon: IconArtwork | null;
+  /** The parts of the label a speed search matched. */
+  matches?: readonly (readonly [number, number])[];
 }
 
 export interface TreeStyle {
@@ -1754,3 +1758,12 @@ export type ScrollbarShow = "auto" | "on-scroll" | "always";
 
 /** The control heights a provider may ask for: 24, 32, 40 and 48 px. */
 export type ControlDensity = "xs" | "sm" | "md" | "lg";
+
+/** How a query matches. `auto` is a prefix, then a substring, then camel humps. */
+export type CamoMatchKind = "auto" | "prefix" | "substring" | "camel-hump" | "fuzzy";
+
+/** `filter` hides what does not match; `jump` only moves to the next match. */
+export type CamoSpeedSearchMode = "filter" | "jump";
+
+/** An edge of a dock layout; `left` and `right` mean start and end. */
+export type CamoDockEdge = "left" | "right" | "bottom";

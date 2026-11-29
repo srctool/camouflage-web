@@ -1,3 +1,4 @@
+import { isServer } from "lit";
 import type { ReactiveController, ReactiveControllerHost, ReactiveElement } from "lit";
 import { provideGroup } from "./group.ts";
 import { RovingTabindexController } from "./roving.ts";
@@ -36,7 +37,9 @@ export class NavigationController implements ReactiveController {
     this.#placement = placement;
     host.addController(this);
     provideGroup(host as unknown as ReactiveElement, (child) => {
-      if ("placement" in child) this.#apply(child as unknown as NavItemLike);
+      // A chrome that was swapped out (an adaptive navigation) no longer has a say.
+      if ("placement" in child && (isServer || host.isConnected))
+        this.#apply(child as unknown as NavItemLike);
     });
     this.#roving = new RovingTabindexController(host, {
       items: () => this.items(),
@@ -55,7 +58,16 @@ export class NavigationController implements ReactiveController {
 
   /** Every `camo-nav-item` inside the host, in order (also those inside a `camo-nav-section`). */
   items(): NavItemLike[] {
-    return [...this.#host.querySelectorAll<NavItemLike>("camo-nav-item")];
+    const own = [...this.#host.querySelectorAll<NavItemLike>("camo-nav-item")];
+    if (own.length > 0) return own;
+    // Items handed on through a slot, from an element around the chrome.
+    return [...this.#host.querySelectorAll("slot")]
+      .flatMap((slot) => slot.assignedElements({ flatten: true }))
+      .flatMap((element) =>
+        element.matches("camo-nav-item")
+          ? [element as NavItemLike]
+          : [...element.querySelectorAll<NavItemLike>("camo-nav-item")],
+      );
   }
 
   // What the chrome decides for an item, applied by the item as it renders and by `sync`.

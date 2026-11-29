@@ -198,7 +198,7 @@ describe.each(SKINS)("camo-data-table under %s", (skin) => {
       score: i,
     }));
     const { t } = await table(skin, "selectable", { rows: many, selection: ["1"] });
-    const scroller = inner(t, ".scroller");
+    const scroller = inner(inner(t, "camo-scrollbar"), ".viewport");
     expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
     scroller.scrollTop = 400;
     await tick(50);

@@ -8,16 +8,16 @@ import { rolldown } from "rolldown";
 
 const root = new URL("..", import.meta.url).pathname;
 const BUDGETS = {
-  "core (define)": 67_000,
-  "core + minimal": 110_000,
-  "core + minimal + cupertino": 120_000,
+  "core (define)": 83_000,
+  "core + minimal": 126_000,
+  "core + minimal + cupertino": 136_000,
   "minimal skin only": 51_500,
   "material skin only": 52_000,
   "cupertino skin only": 52_500,
   "fluent skin only": 52_500,
   "carbon skin only": 52_500,
   // The charts with the core elements they use; the charts' own share is this less "core (define)".
-  "core + charts": 83_000,
+  "core + charts": 99_000,
 };
 const entries = {
   "core (define)": `import "@srctool/camouflage-core/define";`,
