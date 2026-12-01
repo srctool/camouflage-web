@@ -119,6 +119,7 @@ export class CamoToolWindow extends LitElement {
   declare heading: string;
   declare icon: string | null;
   declare edge: CamoDockEdge;
+  /** @ignore Set by the component around it. */
   declare maximized: boolean;
 
   readonly #internals: ElementInternals = this.attachInternals();

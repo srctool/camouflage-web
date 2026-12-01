@@ -80,8 +80,11 @@ export class CamoTree extends LitElement {
 
   declare caption: string;
   declare multiSelect: boolean;
+  /** The root nodes; a property, since it is a list. */
   declare nodes: readonly CamoTreeNode[];
+  /** The keys of the expanded nodes. */
   declare expanded: Iterable<string>;
+  /** The keys of the selected nodes. */
   declare selected: Iterable<string>;
   declare protected focused: string | null;
   /** `filter` (or empty) or `jump`: typing searches the labels instead of jumping by first letters. */

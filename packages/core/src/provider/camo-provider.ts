@@ -97,6 +97,7 @@ export class CamoProvider extends LitElement {
 
   declare skin: CamoSkin | string | null;
   declare scheme: CamoScheme | null;
+  /** The theme, or the parts of it to override here; a property, since it is an object. */
   declare theme: PartialThemeSet | null;
   declare windowSize: WindowSize | null;
   declare input: InputKind | null;

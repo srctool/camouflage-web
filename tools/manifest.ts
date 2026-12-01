@@ -10,6 +10,17 @@ export interface ManifestDeclaration {
   tagName?: string;
   description?: string;
   attributes?: { name: string; type?: { text: string }; description?: string }[];
+  members?: {
+    kind: string;
+    name: string;
+    privacy?: string;
+    static?: boolean;
+    readonly?: boolean;
+    /** Set on a field an attribute reflects into. */
+    attribute?: string;
+    type?: { text: string };
+    description?: string;
+  }[];
   slots?: { name: string; description?: string }[];
   events?: { name: string; type?: { text: string }; description?: string }[];
 }

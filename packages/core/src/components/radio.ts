@@ -48,9 +48,9 @@ export class CamoRadio extends LitElement {
   declare description: string | null;
   declare checked: boolean;
   declare disabled: boolean;
-  /** Set by the group when it has an error: the ring turns to the error color. */
+  /** @ignore Set by the group when it has an error: the ring turns to the error color. */
   declare invalid: boolean;
-  /** Set by the group: "2 of 3". */
+  /** @ignore Set by the group: "2 of 3". */
   declare position: { index: number; size: number } | null;
 
   readonly #internals: ElementInternals = this.attachInternals();

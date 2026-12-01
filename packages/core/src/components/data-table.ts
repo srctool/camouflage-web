@@ -152,11 +152,15 @@ export class CamoDataTable extends LitElement {
   declare caption: string;
   declare selectable: boolean;
   declare loading: boolean;
+  /** The columns, in order; a property, since it is a list. */
   declare columns: readonly TableColumn[];
+  /** The records; a property, since it is a list. */
   declare rows: readonly unknown[];
   /** A field name or a function giving each row's key; `id` by default. */
   declare rowKey: string | ((row: never) => string);
+  /** The sorted column and direction, shown as an arrow; sorting the rows is the app's. */
   declare sort: TableSort | null;
+  /** The keys of the selected rows. */
   declare selection: Iterable<string>;
 
   readonly #internals: ElementInternals = this.attachInternals();

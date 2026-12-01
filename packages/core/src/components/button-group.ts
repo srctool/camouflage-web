@@ -62,11 +62,15 @@ export class CamoGroupButton extends LitElement {
   declare toggle: boolean;
   declare selected: boolean;
   declare disabled: boolean;
-  /** Set by the group. */
+  /** @ignore Set by the group. */
   declare position: GroupPosition;
+  /** @ignore Set by the component around it. */
   declare connected: boolean;
+  /** @ignore Set by the component around it. */
   declare appearance: Appearance | null;
+  /** @ignore Set by the component around it. */
   declare tone: Tone;
+  /** @ignore Set by the component around it. */
   declare index: { index: number; size: number } | null;
 
   readonly #internals: ElementInternals = this.attachInternals();

@@ -78,10 +78,12 @@ export class CamoDocumentTab extends LitElement {
   declare value: string;
   declare label: string;
   declare icon: string | null;
-  /** The accessible name: the title, with "modified" or "pinned". */
+  /** @ignore The accessible name: the title, with "modified" or "pinned". */
   declare described: string;
   declare selected: boolean;
+  /** @ignore Set by the component around it. */
   declare appearance: Appearance | null;
+  /** @ignore Set by the component around it. */
   declare position: { index: number; size: number } | null;
 
   readonly #internals: ElementInternals = this.attachInternals();
@@ -277,9 +279,11 @@ export class CamoDocumentTabs extends LitElement {
   declare value: string;
   declare label: string | null;
   declare appearance: Appearance | null;
+  /** The open documents; a property, since it is a list. */
   declare documents: readonly CamoDocument[];
   /** The ids in the order shown; documents it does not name follow. */
   declare order: readonly string[];
+  /** The ids of the pinned tabs, which stay at the start. */
   declare pinned: Iterable<string>;
   /** The context menu of a document's tab. */
   declare actions: ((document: CamoDocument) => CamoDocumentAction[]) | null;
