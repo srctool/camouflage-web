@@ -113,8 +113,9 @@ export abstract class CamoModal extends LitElement {
       this.#reopening = false;
       return;
     }
-    // Escape, the scrim, `close()` and a form method all end here, once.
-    this.open = false;
+    // Escape, the scrim, `close()` and a form method all end here, once. The platform queues the event, so the overlay may
+    // be open again by now: the earlier close is still reported, and the new one stays.
+    if (this.dialog?.open !== true) this.open = false;
     const result = this.#result;
     this.#result = undefined;
     this.dispatchEvent(

@@ -100,6 +100,21 @@ describe.each(SKINS)("camo-dialog under %s", (skin) => {
     expect(inner(dialog).matches(":modal")).toBe(true);
   });
 
+  it("stays open when reopened before the platform reports the close", async () => {
+    const { dialog } = await open(skin);
+    const results: unknown[] = [];
+    dialog.addEventListener("camo-close", (e) =>
+      results.push((e as CustomEvent<CamoCloseDetail>).detail.result),
+    );
+    dialog.close("first");
+    await dialog.updateComplete; // the native dialog is closed, its `close` event still queued
+    dialog.open = true;
+    await dialog.updateComplete;
+    await expect.poll(() => results).toEqual(["first"]);
+    expect(dialog.open).toBe(true);
+    expect(inner(dialog).matches(":modal")).toBe(true);
+  });
+
   it("has no accessibility violations in light and dark (axe)", async () => {
     for (const scheme of ["light", "dark"]) {
       const { root, dialog } = await open(skin, scheme);
