@@ -481,7 +481,7 @@
             {
               "kind": "field",
               "name": "hasTable",
-              "privacy": "public",
+              "privacy": "protected",
               "type": {
                 "text": "boolean"
               },
@@ -600,6 +600,7 @@
               "type": {
                 "text": "ChartRenderer | null"
               },
+              "description": "What draws the charts inside; a property, since it is an object.",
               "default": "null"
             },
             {
@@ -1387,7 +1388,7 @@
             {
               "kind": "field",
               "name": "pixels",
-              "privacy": "public",
+              "privacy": "protected",
               "type": {
                 "text": "number"
               },

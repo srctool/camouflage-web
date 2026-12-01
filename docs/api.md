@@ -2,7 +2,7 @@
 
 # API reference
 
-Every element, its attributes, slots and events. Attributes are also properties (in camelCase).
+Every element, its attributes, properties, slots and events. Attributes are also properties (in camelCase); the property tables list what has no attribute.
 
 ## @srctool/camouflage-core
 
@@ -91,7 +91,6 @@ name is the name plus the presence ("Dwiki Riyadi, online"); with neither the av
 | `size`     | `AvatarSize`          | 24, 40 or 56 px in Material, set by the skin.             |
 | `shape`    | `AvatarShape \| null` | Absent means the skin's shape.                            |
 | `presence` | `Presence \| null`    | A small status dot.                                       |
-| `loaded`   | `boolean`             |                                                           |
 
 | Slot    | Description         |
 | ------- | ------------------- |
@@ -109,7 +108,6 @@ overlaps toward the other side.
 | --------- | ------------ | -------------------------------------------------------- |
 | `max`     | `number`     | How many show before "+N"; 3 by default.                 |
 | `size`    | `AvatarSize` | The size of the "+N" avatar (give the avatars the same). |
-| `total`   | `number`     |                                                          |
 
 | Slot      | Description         |
 | --------- | ------------------- |
@@ -130,6 +128,12 @@ inside a `camo-badged-box` it is hidden from assistive technology and its descri
 | `tone`                | `Tone \| null`       | Absent means the skin's default (`error`).                                   |
 | `appearance`          | `Appearance \| null` | Absent means the skin's default (`solid`).                                   |
 | `content-description` | `string \| null`     | What a screen reader says ("3 unread messages"); absent is "3 new" or "New". |
+
+| Property      | Type             | Description                                                                                 |
+| ------------- | ---------------- | ------------------------------------------------------------------------------------------- |
+| `empty`       | `boolean`        | Nothing to show: a count of 0 or less. Read-only.                                           |
+| `text`        | `string \| null` | The text drawn, or null for a dot. Read-only.                                               |
+| `description` | `string`         | What assistive technology is told: the app's description, else "3 new" or "New". Read-only. |
 
 ### `<camo-badged-box>`
 
@@ -188,7 +192,6 @@ width, centered.
 | `open`       | `boolean` | Shown as a modal in the top layer.                                    |
 | `detent`     | `Detent`  | How tall it opens: its content, half the window, or nearly all of it. |
 | `persistent` | `boolean` | Escape and the scrim do not dismiss it.                               |
-| `drag`       | `number`  | How far the sheet is dragged down, 0 to 1.                            |
 
 | Slot      | Description                           |
 | --------- | ------------------------------------- |
@@ -211,8 +214,6 @@ A navigation landmark named `label`; steps are buttons (links when they have an 
 | ------------- | ---------------- | ----------------------------------------------------------------- |
 | `max-visible` | `number \| null` | Collapse when there are more items than this, even when they fit. |
 | `label`       | `string`         | The landmark's name; "Breadcrumb" by default.                     |
-| `folded`      | `number[]`       |                                                                   |
-| `revision`    | `number`         |                                                                   |
 
 | Slot      | Description                  |
 | --------- | ---------------------------- |
@@ -300,8 +301,10 @@ End to the week's ends, Enter or Space chooses. Each day is announced with its f
 | `today`             | `string \| null` | Overrides today's date (tests, a booking cut-off).                   |
 | `disabled`          | `boolean`        | Blocks choosing (the contract's `enabled`, inverted).                |
 | `name`              | `string`         | The name the value is submitted under; a range submits `start/end`.  |
-| `cursor`            | `string \| null` |                                                                      |
-| `paged`             | `string \| null` | The month on screen when the user has paged away from the selection. |
+
+| Property       | Type                                 | Description                                                                                                       |
+| -------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `isSelectable` | `((iso: string) => boolean) \| null` | Which dates can be chosen, beyond `min` and `max` (no weekends, no holidays); a property, since it is a function. |
 
 | Event                | Description                                                                 |
 | -------------------- | --------------------------------------------------------------------------- |
@@ -352,8 +355,6 @@ cannot read the items, so their "2 of 5" names and the dots arrive when it hydra
 | `hide-indicator` | `boolean`        | Hides the page dots (the contract's `showIndicator`, inverted).  |
 | `page`           | `number`         | The current item, from 0; set it to move there.                  |
 | `autoplay`       | `number \| null` | Steps on by itself every this many milliseconds; absent is off.  |
-| `count`          | `number`         |                                                                  |
-| `fine`           | `boolean`        |                                                                  |
 
 | Slot      | Description |
 | --------- | ----------- |
@@ -443,6 +444,10 @@ focus scrolls into view). Form-associated: single submits `value`, multiple one 
 | `disabled` | `boolean`        | Disables the group (the contract's `enabled`, inverted).  |
 | `name`     | `string`         | The name the value is submitted under.                    |
 
+| Property | Type       | Description                                                                     |
+| -------- | ---------- | ------------------------------------------------------------------------------- |
+| `values` | `string[]` | The selected values when several can be chosen; a property, since it is a list. |
+
 | Slot      | Description                                                    |
 | --------- | -------------------------------------------------------------- |
 | (default) | The `camo-chip` options, each `selectable` and with a `value`. |
@@ -467,8 +472,11 @@ it (Ctrl+K, a double Shift) is the app's. The field is a combobox that controls 
 | `open`        | `boolean`        | Whether it is shown.                 |
 | `label`       | `string \| null` | The accessible name ("Find action"). |
 | `placeholder` | `string`         | What the empty field says.           |
-| `groups`      | `Group[]`        |                                      |
-| `active`      | `number`         |                                      |
+
+| Property  | Type                           | Description                                                  |
+| --------- | ------------------------------ | ------------------------------------------------------------ |
+| `sources` | `readonly CamoCommandSource[]` | Where the results come from; a property, since it is a list. |
+| `recent`  | `readonly string[]`            | The ids run recently, the latest first.                      |
 
 | Event          | Description    |
 | -------------- | -------------- |
@@ -523,8 +531,15 @@ Ctrl+Right resize it. The arrangement is the `columnState` property, which the a
 | `selectable`      | `boolean`                           | A checkbox column selects rows (the contract's non-null `selection`).            |
 | `loading`         | `boolean`                           | Shows a progress circle, and the table is busy.                                  |
 | `column-controls` | `boolean`                           | The user can resize, reorder and hide columns.                                   |
-| `drop`            | `string \| null`                    |                                                                                  |
-| `chosen`          | `string \| null`                    |                                                                                  |
+
+| Property      | Type                                 | Description                                                                        |
+| ------------- | ------------------------------------ | ---------------------------------------------------------------------------------- |
+| `columnState` | `CamoColumnState`                    | The arrangement: the app may set it and persist it.                                |
+| `columns`     | `readonly TableColumn[]`             | The columns, in order; a property, since it is a list.                             |
+| `rows`        | `readonly unknown[]`                 | The records; a property, since it is a list.                                       |
+| `rowKey`      | `string \| ((row: never) => string)` | A field name or a function giving each row's key; `id` by default.                 |
+| `sort`        | `TableSort \| null`                  | The sorted column and direction, shown as an arrow; sorting the rows is the app's. |
+| `selection`   | `Iterable<string>`                   | The keys of the selected rows.                                                     |
 
 | Slot     | Description                               |
 | -------- | ----------------------------------------- |
@@ -550,33 +565,34 @@ confirmed with Cancel and OK, or at once with `instant`; a range has Done and Cl
 pop-up button; Enter, Space and the Down arrow open it, Escape closes it and returns focus. Form-associated: a single
 date submits `2026-11-22`, a range submits `2026-11-22/2026-11-28`.
 
-| Attribute         | Type                                                                    | Description                                                                  |
-| ----------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `value`           | `string \| null`                                                        | The chosen date.                                                             |
-| `range`           | `boolean`                                                               | Choose a range; use `start` and `end`.                                       |
-| `start`           | `string \| null`                                                        | The range's first day.                                                       |
-| `end`             | `string \| null`                                                        | The range's last day.                                                        |
-| `label`           | `string \| null`                                                        | The label.                                                                   |
-| `placeholder`     | `string \| null`                                                        | Hint text while nothing is chosen.                                           |
-| `supporting-text` | `string \| null`                                                        | Helper text below the field.                                                 |
-| `error`           | `string`                                                                | A message: the field is in the error state, and invalid to its form.         |
-| `min`             | `string \| null`                                                        | The earliest selectable date.                                                |
-| `max`             | `string \| null`                                                        | The latest selectable date.                                                  |
-| `max-length`      | `number \| null`                                                        | The longest range, in days.                                                  |
-| `presentation`    | `Presentation`                                                          | Where the calendar opens; `auto` follows the window width.                   |
-| `instant`         | `boolean`                                                               | A single date is chosen and the panel closes at once, with no Cancel and OK. |
-| `locale`          | `string \| null`                                                        | The language for the text, names and first weekday.                          |
-| `disabled`        | `boolean`                                                               | Blocks use and focus (the contract's `enabled`, inverted).                   |
-| `required`        | `boolean`                                                               | Invalid to its form until a date is chosen.                                  |
-| `name`            | `string`                                                                | The name the value is submitted under.                                       |
-| `done-label`      | `string`                                                                |                                                                              |
-| `clear-label`     | `string`                                                                |                                                                              |
-| `draft`           | `{ value: string \| null; start: string \| null; end: string \| null }` |                                                                              |
-| `label-placement` | `LabelPlacement \| null`                                                |                                                                              |
-| `ok-label`        | `string`                                                                |                                                                              |
-| `cancel-label`    | `string`                                                                |                                                                              |
-| `open`            | `boolean`                                                               |                                                                              |
-| `focused`         | `boolean`                                                               |                                                                              |
+| Attribute         | Type                     | Description                                                                  |
+| ----------------- | ------------------------ | ---------------------------------------------------------------------------- |
+| `value`           | `string \| null`         | The chosen date.                                                             |
+| `range`           | `boolean`                | Choose a range; use `start` and `end`.                                       |
+| `start`           | `string \| null`         | The range's first day.                                                       |
+| `end`             | `string \| null`         | The range's last day.                                                        |
+| `label`           | `string \| null`         | The label.                                                                   |
+| `placeholder`     | `string \| null`         | Hint text while nothing is chosen.                                           |
+| `supporting-text` | `string \| null`         | Helper text below the field.                                                 |
+| `error`           | `string`                 | A message: the field is in the error state, and invalid to its form.         |
+| `min`             | `string \| null`         | The earliest selectable date.                                                |
+| `max`             | `string \| null`         | The latest selectable date.                                                  |
+| `max-length`      | `number \| null`         | The longest range, in days.                                                  |
+| `presentation`    | `Presentation`           | Where the calendar opens; `auto` follows the window width.                   |
+| `instant`         | `boolean`                | A single date is chosen and the panel closes at once, with no Cancel and OK. |
+| `locale`          | `string \| null`         | The language for the text, names and first weekday.                          |
+| `disabled`        | `boolean`                | Blocks use and focus (the contract's `enabled`, inverted).                   |
+| `required`        | `boolean`                | Invalid to its form until a date is chosen.                                  |
+| `name`            | `string`                 | The name the value is submitted under.                                       |
+| `done-label`      | `string`                 |                                                                              |
+| `clear-label`     | `string`                 |                                                                              |
+| `label-placement` | `LabelPlacement \| null` |                                                                              |
+| `ok-label`        | `string`                 |                                                                              |
+| `cancel-label`    | `string`                 |                                                                              |
+
+| Property       | Type                                 | Description                                                                            |
+| -------------- | ------------------------------------ | -------------------------------------------------------------------------------------- |
+| `isSelectable` | `((iso: string) => boolean) \| null` | Which dates can be chosen, beyond `min` and `max`; a property, since it is a function. |
 
 | Event                | Description                                                             |
 | -------------------- | ----------------------------------------------------------------------- |
@@ -630,11 +646,6 @@ window can move to another edge or be maximized. Escape inside a window returns 
 `focusWindow(name)` is for the app's shortcuts. `left` and `right` are the start and end edges. The arrangement is
 `snapshot()`, which the app persists and gives back with `apply()`. Windows appear once scripting runs.
 
-| Attribute | Type               | Description |
-| --------- | ------------------ | ----------- |
-| `state`   | `CamoDockSnapshot` |             |
-| `windows` | `CamoToolWindow[]` |             |
-
 | Slot      | Description |
 | --------- | ----------- |
 | (default) | The center. |
@@ -668,14 +679,18 @@ close button is. When they do not fit, the row scrolls and a button lists every 
 closing only asks (`camo-document-close`), and it chooses what is selected next. `actions` builds a tab's context menu.
 It is a tablist, as `camo-tabs` is; label the content from your layout.
 
-| Attribute     | Type                   | Description                  |
-| ------------- | ---------------------- | ---------------------------- |
-| `value`       | `string`               | The selected document's id.  |
-| `label`       | `string \| null`       | Names the tab list.          |
-| `appearance`  | `Appearance \| null`   | How the skin draws the tabs. |
-| `overflowing` | `boolean`              |                              |
-| `entries`     | `CamoDocumentAction[]` |                              |
-| `listing`     | `boolean`              |                              |
+| Attribute    | Type                 | Description                  |
+| ------------ | -------------------- | ---------------------------- |
+| `value`      | `string`             | The selected document's id.  |
+| `label`      | `string \| null`     | Names the tab list.          |
+| `appearance` | `Appearance \| null` | How the skin draws the tabs. |
+
+| Property    | Type                                                         | Description                                                    |
+| ----------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
+| `documents` | `readonly CamoDocument[]`                                    | The open documents; a property, since it is a list.            |
+| `order`     | `readonly string[]`                                          | The ids in the order shown; documents it does not name follow. |
+| `pinned`    | `Iterable<string>`                                           | The ids of the pinned tabs, which stay at the start.           |
+| `actions`   | `((document: CamoDocument) => CamoDocumentAction[]) \| null` | The context menu of a document's tab.                          |
 
 | Event                 | Description                                |
 | --------------------- | ------------------------------------------ |
@@ -746,7 +761,12 @@ validates types and sizes and reports a refusal as a failed row with a `message`
 | `accept`   | `string \| null` | The picker's file types (`image/*,.pdf`).                  |
 | `name`     | `string`         | The name the files are submitted under.                    |
 | `disabled` | `boolean`        | Disables the zone (the contract's `enabled`, inverted).    |
-| `dragging` | `boolean`        |                                                            |
+
+| Property    | Type              | Description                                                                                             |
+| ----------- | ----------------- | ------------------------------------------------------------------------------------------------------- |
+| `files`     | `UploadFile[]`    | The rows to show; a property, since it is a list.                                                       |
+| `retryable` | `boolean`         | Show a retry button on a failed row (set it when the app listens for `camo-retry`).                     |
+| `chosen`    | `readonly File[]` | The files chosen with the picker or dropped on the zone, which are the element's form value. Read-only. |
 
 | Event                | Description                              |
 | -------------------- | ---------------------------------------- |
@@ -771,6 +791,15 @@ input) or alone.
 | ------------------ | -------------- | --------------------------------------------------------------------------------- |
 | `validate-mode`    | `ValidateMode` | When fields validate; on submit only by default.                                  |
 | `required-message` | `string`       | What a `required` input that is empty says; "This field is required." by default. |
+
+| Property   | Type                                              | Description                                                                       |
+| ---------- | ------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `rules`    | `Record<string, CamoRule \| readonly CamoRule[]>` | A rule or a list of rules by input name; a property, since it holds functions.    |
+| `controls` | `CamoControl[]`                                   | Every named input inside, in document order. Read-only.                           |
+| `values`   | `Record<string, unknown>`                         | The values by name, as rules see them. Read-only.                                 |
+| `valid`    | `boolean`                                         | What the last validation found: true until an input was found invalid. Read-only. |
+| `dirty`    | `boolean`                                         | Whether any input differs from what it was when it first rendered. Read-only.     |
+| `formData` | `FormData`                                        | The inputs' entries as `FormData`: what a native form would send. Read-only.      |
 
 | Slot      | Description                                   |
 | --------- | --------------------------------------------- |
@@ -880,7 +909,6 @@ absent, the image is decorative and hidden from assistive technology. A failed i
 | `fit`                 | `ImageFit`       | How the image fills the frame; `cover` by default (the contract's `contentScale`). |
 | `aspect-ratio`        | `number \| null` | Width over height, for a frame with no height of its own.                          |
 | `position`            | `string \| null` | Which part of the image stays in view: an `object-position`, `center` by default.  |
-| `phase`               | `ImagePhase`     |                                                                                    |
 
 | Event   | Description       |
 | ------- | ----------------- |
@@ -942,6 +970,10 @@ closes the menu, checkable items too (the app flips `checked` or the group does)
 | -------------- | --------- | ---------------------------------------------------------------------------------------------------- |
 | `open`         | `boolean` | Whether the menu is shown.                                                                           |
 | `speed-search` | `boolean` | Typing filters the entries and marks the match, instead of jumping to the next one starting with it. |
+
+| Property        | Type                  | Description                                                                                                                                                                                                                                                                                                                                           |
+| --------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anchorElement` | `HTMLElement \| null` | For a component that builds on the menu (a split button, a toolbar's overflow): the element the menu is placed under, which need not be in the `anchor` slot; whether the component opens it itself (`manual`: the menu then adds no handlers and no "has popup" state to the anchor); and where the entries are, when they are not its own children. |
 
 | Slot      | Description                                                            |
 | --------- | ---------------------------------------------------------------------- |
@@ -1025,7 +1057,6 @@ An edge swipe to open is not built (it conflicts with the system's back gesture)
 | `open`    | `boolean`        | Shown as a modal in the top layer.                   |
 | `value`   | `string`         | The selected item's value.                           |
 | `label`   | `string \| null` | The pane's accessible name; "Navigation" by default. |
-| `drag`    | `number`         |                                                      |
 
 | Slot      | Description                               |
 | --------- | ----------------------------------------- |
@@ -1052,7 +1083,6 @@ a drag toward the end edge all close it; it is never drag-only. Visibility is st
 | `open`     | `boolean` | Shown as a modal in the top layer.           |
 | `title`    | `string`  | The heading, and the pane's accessible name. |
 | `closable` | `boolean` | Shows a close button.                        |
-| `drag`     | `number`  |                                              |
 
 | Slot      | Description                   |
 | --------- | ----------------------------- |
@@ -1214,7 +1244,13 @@ region says "Loading" (and "Loading more" politely, once).
 | `retry-label`            | `string`         | The retry button's text.                                            |
 | `loading-label`          | `string`         | What the live region says while the first page loads.               |
 | `loading-more-label`     | `string`         | What the live region says while the next page loads.                |
-| `pull`                   | `number`         |                                                                     |
+
+| Property         | Type                                  | Description                                                                 |
+| ---------------- | ------------------------------------- | --------------------------------------------------------------------------- |
+| `state`          | `CamoPagedState<T>`                   | The items and what is happening to them; a property, since it is an object. |
+| `renderItem`     | `(item: T, index: number) => unknown` | Draws one item; a property, since it is a function.                         |
+| `itemKey`        | `((item: T) => unknown) \| null`      | A stable identity per item; the item itself when absent.                    |
+| `renderSkeleton` | `(() => unknown) \| null`             | Draws one skeleton row; a `list-item` skeleton when absent.                 |
 
 | Slot    | Description                           |
 | ------- | ------------------------------------- |
@@ -1223,7 +1259,6 @@ region says "Loading" (and "Loading more" politely, once).
 
 | Event            | Description                                  |
 | ---------------- | -------------------------------------------- |
-| `name`           |                                              |
 | `camo-load-more` | The user neared the end of the loaded items. |
 | `camo-retry`     | The user asked to retry the failed page.     |
 | `camo-refresh`   | The user pulled to refresh.                  |
@@ -1268,8 +1303,6 @@ panes sum to 1); give it to every pane or to none, and a server draws the split 
 | `max-size`    | `number \| null` | The largest, in pixels.                                                        |
 | `collapsible` | `boolean`        | Dragging it under half its minimum, or Enter on a divider beside it, shuts it. |
 | `label`       | `string`         | The name of the divider after it ("Resize panel").                             |
-| `dragging`    | `boolean`        |                                                                                |
-| `scrolls`     | `boolean`        |                                                                                |
 
 | Slot      | Description                                        |
 | --------- | -------------------------------------------------- |
@@ -1291,8 +1324,6 @@ The anchor announces "has popup" and expanded or collapsed; the panel is a non-m
 | `open`      | `boolean`          | Whether the popover is shown.                          |
 | `title`     | `string`           | A heading, and the panel's accessible name.            |
 | `placement` | `PopoverPlacement` | Which side of the anchor; `auto` is below, then above. |
-| `side`      | `PopoverSide`      |                                                        |
-| `arrow`     | `number \| null`   |                                                        |
 
 | Slot      | Description                                                           |
 | --------- | --------------------------------------------------------------------- |
@@ -1378,6 +1409,10 @@ the new skin's starter theme unless an explicit theme is in force above.
 | `density`          | `ControlDensity \| null`     | The controls' height (24, 32, 40 or 48 px) for the subtree, in skins that have densities (Carbon, Fluent); the others keep their sizes. Without it the skin's theme and the input decide. |
 | `data-camo-scheme` | `CamoScheme \| null`         |                                                                                                                                                                                           |
 
+| Property | Type                      | Description                                                                        |
+| -------- | ------------------------- | ---------------------------------------------------------------------------------- |
+| `theme`  | `PartialThemeSet \| null` | The theme, or the parts of it to override here; a property, since it is an object. |
+
 | Slot      | Description                                           |
 | --------- | ----------------------------------------------------- |
 | (default) | The subtree the skin, theme and environment apply to. |
@@ -1450,7 +1485,6 @@ Fires the cancelable `camo-before-change`, then `input` while it is dragged and 
 | `label`    | `string \| null` | What is rated, and the accessible name ("Quality").                        |
 | `disabled` | `boolean`        | Blocks changes and focus (the contract's `enabled`, inverted).             |
 | `name`     | `string`         | The name the value is submitted under.                                     |
-| `hover`    | `number \| null` |                                                                            |
 
 | Event                | Description                                                      |
 | -------------------- | ---------------------------------------------------------------- |
@@ -1467,15 +1501,16 @@ the skin draws one that can be dragged, and pages when its track is pressed; tou
 wheel and the keys scroll the content as always. The drawn bar is not a focus stop and is left out of the
 accessibility tree; the area itself takes focus, so a keyboard can scroll it.
 
-| Attribute     | Type                                               | Description                                                                                                                                             |
-| ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `orientation` | `ScrollOrientation`                                | Which ways it scrolls (`vertical`).                                                                                                                     |
-| `visibility`  | `ScrollbarShow`                                    | When the bar shows; `auto` is the skin's choice.                                                                                                        |
-| `label`       | `string \| null`                                   | Names the area, which then is a region.                                                                                                                 |
-| `embedded`    | `boolean`                                          | Inside a component that already moves focus through what scrolls (a menu, a list, a table): the area is then not a tab stop and has no role of its own. |
-| `thumbs`      | `Partial<Record<Axis, Thumb & { track: number }>>` |                                                                                                                                                         |
-| `scrolling`   | `boolean`                                          |                                                                                                                                                         |
-| `dragged`     | `Axis \| null`                                     |                                                                                                                                                         |
+| Attribute     | Type                | Description                                                                                                                                             |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `orientation` | `ScrollOrientation` | Which ways it scrolls (`vertical`).                                                                                                                     |
+| `visibility`  | `ScrollbarShow`     | When the bar shows; `auto` is the skin's choice.                                                                                                        |
+| `label`       | `string \| null`    | Names the area, which then is a region.                                                                                                                 |
+| `embedded`    | `boolean`           | Inside a component that already moves focus through what scrolls (a menu, a list, a table): the area is then not a tab stop and has no role of its own. |
+
+| Property   | Type                  | Description                          |
+| ---------- | --------------------- | ------------------------------------ |
+| `viewport` | `HTMLElement \| null` | The element that scrolls. Read-only. |
 
 | Slot      | Description   |
 | --------- | ------------- |
@@ -1498,7 +1533,11 @@ is the app's. The name is the placeholder ("Search"), as the base note says.
 | `name`         | `string`         | The name the value is submitted under.                         |
 | `autocomplete` | `string \| null` |                                                                |
 | `inputmode`    | `string \| null` |                                                                |
-| `focused`      | `boolean`        |                                                                |
+
+| Property        | Type                        | Description                                                                                       |
+| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `inputFilter`   | `CamoInputFilter \| null`   | Which input is accepted, before `input` fires; a property, since it is an object with a function. |
+| `displayFormat` | `CamoDisplayFormat \| null` | How the raw `value` is shown; a property, since it is an object with functions.                   |
 
 | Slot       | Description                                                       |
 | ---------- | ----------------------------------------------------------------- |
@@ -1547,6 +1586,10 @@ submits one entry per selected segment, from the `values` property.
 | `disabled` | `boolean`        | Disables the control (the contract's `enabled`, inverted).   |
 | `name`     | `string`         | The name the value is submitted under.                       |
 
+| Property | Type       | Description                                                           |
+| -------- | ---------- | --------------------------------------------------------------------- |
+| `values` | `string[]` | The selected values in multiple mode; a property, since it is a list. |
+
 | Slot      | Description                 |
 | --------- | --------------------------- |
 | (default) | The `camo-segment` options. |
@@ -1570,33 +1613,33 @@ the current value before its option has loaded. The field announces itself as a 
 open it; in the list Up and Down, Home and End move, typing jumps to a matching option, Enter chooses, Escape closes
 without changing. Form-associated.
 
-| Attribute               | Type                      | Description                                                                           |
-| ----------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
-| `value`                 | `string`                  | The chosen option's value.                                                            |
-| `label`                 | `string \| null`          | The field's label.                                                                    |
-| `placeholder`           | `string \| null`          | Hint text while nothing is chosen.                                                    |
-| `supporting-text`       | `string \| null`          | Helper text below the field.                                                          |
-| `error`                 | `string`                  | A message: the field is in the error state, and invalid to its form.                  |
-| `presentation`          | `Presentation`            | A menu under the field, a sheet from the bottom, or by window width and option count. |
-| `searchable`            | `boolean`                 | A search field at the top of the list.                                                |
-| `selected-label`        | `string \| null`          | The text for the current value while its option is not loaded.                        |
-| `loading`               | `boolean`                 | Options are being loaded: shows a loading row.                                        |
-| `search-debounce`       | `number`                  | How long `camo-query` waits after typing, in ms; 500 by default.                      |
-| `auto-menu-max-options` | `number`                  | The longest list `auto` shows as a menu; 7 by default.                                |
-| `disabled`              | `boolean`                 | Blocks use and focus (the contract's `enabled`, inverted).                            |
-| `required`              | `boolean`                 | Invalid to its form until an option is chosen.                                        |
-| `name`                  | `string`                  | The name the value is submitted under.                                                |
-| `query`                 | `string`                  |                                                                                       |
-| `found`                 | `readonly SelectOption[]` |                                                                                       |
-| `label-placement`       | `LabelPlacement \| null`  |                                                                                       |
-| `instant`               | `boolean`                 | Choose and close in one step, with no Cancel and OK.                                  |
-| `locale`                | `string \| null`          |                                                                                       |
-| `min`                   | `string \| null`          |                                                                                       |
-| `max`                   | `string \| null`          |                                                                                       |
-| `ok-label`              | `string`                  |                                                                                       |
-| `cancel-label`          | `string`                  |                                                                                       |
-| `open`                  | `boolean`                 |                                                                                       |
-| `focused`               | `boolean`                 |                                                                                       |
+| Attribute               | Type                     | Description                                                                           |
+| ----------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| `value`                 | `string`                 | The chosen option's value.                                                            |
+| `label`                 | `string \| null`         | The field's label.                                                                    |
+| `placeholder`           | `string \| null`         | Hint text while nothing is chosen.                                                    |
+| `supporting-text`       | `string \| null`         | Helper text below the field.                                                          |
+| `error`                 | `string`                 | A message: the field is in the error state, and invalid to its form.                  |
+| `presentation`          | `Presentation`           | A menu under the field, a sheet from the bottom, or by window width and option count. |
+| `searchable`            | `boolean`                | A search field at the top of the list.                                                |
+| `selected-label`        | `string \| null`         | The text for the current value while its option is not loaded.                        |
+| `loading`               | `boolean`                | Options are being loaded: shows a loading row.                                        |
+| `search-debounce`       | `number`                 | How long `camo-query` waits after typing, in ms; 500 by default.                      |
+| `auto-menu-max-options` | `number`                 | The longest list `auto` shows as a menu; 7 by default.                                |
+| `disabled`              | `boolean`                | Blocks use and focus (the contract's `enabled`, inverted).                            |
+| `required`              | `boolean`                | Invalid to its form until an option is chosen.                                        |
+| `name`                  | `string`                 | The name the value is submitted under.                                                |
+| `label-placement`       | `LabelPlacement \| null` |                                                                                       |
+| `instant`               | `boolean`                | Choose and close in one step, with no Cancel and OK.                                  |
+| `locale`                | `string \| null`         |                                                                                       |
+| `min`                   | `string \| null`         |                                                                                       |
+| `max`                   | `string \| null`         |                                                                                       |
+| `ok-label`              | `string`                 |                                                                                       |
+| `cancel-label`          | `string`                 |                                                                                       |
+
+| Property  | Type                              | Description                                                                                |
+| --------- | --------------------------------- | ------------------------------------------------------------------------------------------ |
+| `options` | `readonly SelectOption[] \| null` | The options; a property, since it is a list. Replaces the `camo-option` children when set. |
 
 | Slot      | Description         |
 | --------- | ------------------- |
@@ -1671,7 +1714,10 @@ by `label` and valued by `valueLabel(value)` (a property) or the number. Form-as
 | `label`    | `string \| null` | The accessible name ("Volume").                                                               |
 | `disabled` | `boolean`        | Blocks use and focus (the contract's `enabled`, inverted).                                    |
 | `name`     | `string`         | The name the value is submitted under.                                                        |
-| `dragging` | `boolean`        |                                                                                               |
+
+| Property     | Type                                  | Description                                                                         |
+| ------------ | ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `valueLabel` | `((value: number) => string) \| null` | Text for the drag label and for screen readers; a property, since it is a function. |
 
 | Event                | Description                                                    |
 | -------------------- | -------------------------------------------------------------- |
@@ -1697,7 +1743,6 @@ appears: politely, and for `error` and `warning` assertively. `with-dismiss` add
 
 | Event          | Description             |
 | -------------- | ----------------------- |
-| `name`         |                         |
 | `camo-action`  | The action was pressed. |
 | `camo-dismiss` | The ✕ was pressed.      |
 
@@ -1718,7 +1763,6 @@ on either part opens the menu with the first entry focused; Escape closes it and
 | `tone`                     | `Tone`               | The colour family.                                                               |
 | `menu-content-description` | `string`             | The arrow's accessible name; "More options" by default.                          |
 | `disabled`                 | `boolean`            | Disables both parts (the contract's `enabled`, inverted).                        |
-| `expanded`                 | `boolean`            |                                                                                  |
 
 | Slot          | Description                                                                   |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -1739,6 +1783,10 @@ by putting one inside a pane. Give a vertical split a height.
 | ----------- | ----------- | ----------------------------------------------------------------------------------- |
 | `axis`      | `SplitAxis` | `horizontal` (the default) puts the panes side by side.                             |
 | `fractions` | `number[]`  | The panes' shares of the split, summing to 1. Setting them restores a saved layout. |
+
+| Property | Type         | Description                     |
+| -------- | ------------ | ------------------------------- |
+| `panes`  | `CamoPane[]` | The panes, in order. Read-only. |
 
 | Slot      | Description       |
 | --------- | ----------------- |
@@ -1791,8 +1839,10 @@ in fixed point (`decimals`), never as binary floats: 0.1 + 0.2 is 0.3. Form-asso
 | `disabled`       | `boolean`        | Blocks use and focus (the contract's `enabled`, inverted).             |
 | `required`       | `boolean`        | Part of the form's validity (a stepper always has a value).            |
 | `name`           | `string`         | The name the value is submitted under.                                 |
-| `focused`        | `boolean`        |                                                                        |
-| `draft`          | `string \| null` | What the user is typing, until focus leaves.                           |
+
+| Property    | Type                                  | Description                                                              |
+| ----------- | ------------------------------------- | ------------------------------------------------------------------------ |
+| `valueText` | `((value: number) => string) \| null` | Text for the value, like "2 nights"; a property, since it is a function. |
 
 | Event                | Description                                                  |
 | -------------------- | ------------------------------------------------------------ |
@@ -1944,7 +1994,11 @@ The editable node is core's, so `inputFilter` and `displayFormat` (properties) n
 | `type`            | `string`                 | The input type (`text`, `email`, `tel`, `url`); `secure` wins.               |
 | `autocomplete`    | `string \| null`         |                                                                              |
 | `inputmode`       | `string \| null`         |                                                                              |
-| `focused`         | `boolean`                |                                                                              |
+
+| Property        | Type                        | Description                                                                                       |
+| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `inputFilter`   | `CamoInputFilter \| null`   | Which input is accepted, before `input` fires; a property, since it is an object with a function. |
+| `displayFormat` | `CamoDisplayFormat \| null` | How the raw `value` is shown; a property, since it is an object with functions.                   |
 
 | Slot          | Description                                   |
 | ------------- | --------------------------------------------- |
@@ -1966,29 +2020,26 @@ number fields in Minimal and scrolling wheels in Cupertino (the skin's choice); 
 (Up and Down change it by one, or by `minute-step`). It confirms with Cancel and OK, since a time has two parts, or
 at once with `instant`. 12 or 24 hour follows the locale unless `hour-cycle` says. Form-associated.
 
-| Attribute         | Type                               | Description                                                           |
-| ----------------- | ---------------------------------- | --------------------------------------------------------------------- |
-| `value`           | `string \| null`                   | The chosen time, `13:45`.                                             |
-| `label`           | `string \| null`                   | The label.                                                            |
-| `placeholder`     | `string \| null`                   | Hint text while nothing is chosen.                                    |
-| `supporting-text` | `string \| null`                   | Helper text below the field.                                          |
-| `error`           | `string`                           | A message: the field is in the error state, and invalid to its form.  |
-| `minute-step`     | `number`                           | Minutes move in multiples of this; 1 by default.                      |
-| `hour-cycle`      | `HourCycle \| null`                | 12 or 24 hour; the locale's when absent (the contract's `use24Hour`). |
-| `min`             | `string \| null`                   | The earliest allowed time.                                            |
-| `max`             | `string \| null`                   | The latest allowed time.                                              |
-| `presentation`    | `Presentation`                     | Where the panel opens; `auto` follows the window width.               |
-| `instant`         | `boolean`                          | Every change commits at once, with no Cancel and OK.                  |
-| `locale`          | `string \| null`                   | The language for the text and the AM and PM names.                    |
-| `disabled`        | `boolean`                          | Blocks use and focus (the contract's `enabled`, inverted).            |
-| `required`        | `boolean`                          | Invalid to its form until a time is chosen.                           |
-| `name`            | `string`                           | The name the value is submitted under.                                |
-| `draft`           | `{ hour: number; minute: number }` |                                                                       |
-| `label-placement` | `LabelPlacement \| null`           |                                                                       |
-| `ok-label`        | `string`                           |                                                                       |
-| `cancel-label`    | `string`                           |                                                                       |
-| `open`            | `boolean`                          |                                                                       |
-| `focused`         | `boolean`                          |                                                                       |
+| Attribute         | Type                     | Description                                                           |
+| ----------------- | ------------------------ | --------------------------------------------------------------------- |
+| `value`           | `string \| null`         | The chosen time, `13:45`.                                             |
+| `label`           | `string \| null`         | The label.                                                            |
+| `placeholder`     | `string \| null`         | Hint text while nothing is chosen.                                    |
+| `supporting-text` | `string \| null`         | Helper text below the field.                                          |
+| `error`           | `string`                 | A message: the field is in the error state, and invalid to its form.  |
+| `minute-step`     | `number`                 | Minutes move in multiples of this; 1 by default.                      |
+| `hour-cycle`      | `HourCycle \| null`      | 12 or 24 hour; the locale's when absent (the contract's `use24Hour`). |
+| `min`             | `string \| null`         | The earliest allowed time.                                            |
+| `max`             | `string \| null`         | The latest allowed time.                                              |
+| `presentation`    | `Presentation`           | Where the panel opens; `auto` follows the window width.               |
+| `instant`         | `boolean`                | Every change commits at once, with no Cancel and OK.                  |
+| `locale`          | `string \| null`         | The language for the text and the AM and PM names.                    |
+| `disabled`        | `boolean`                | Blocks use and focus (the contract's `enabled`, inverted).            |
+| `required`        | `boolean`                | Invalid to its form until a time is chosen.                           |
+| `name`            | `string`                 | The name the value is submitted under.                                |
+| `label-placement` | `LabelPlacement \| null` |                                                                       |
+| `ok-label`        | `string`                 |                                                                       |
+| `cancel-label`    | `string`                 |                                                                       |
 
 | Event                | Description                           |
 | -------------------- | ------------------------------------- |
@@ -2014,11 +2065,6 @@ content. Its place and whether it is shown are the layout's.
 | --------- | -------------------- |
 | (default) | The panel's content. |
 
-| Event     | Description |
-| --------- | ----------- |
-| `ACTION`  |             |
-| `CHANGED` |             |
-
 ### `<camo-toolbar>`
 
 `<camo-toolbar label="Editor"><camo-icon-button label="Bold" toggle>…</camo-icon-button>…</camo-toolbar>`
@@ -2035,7 +2081,6 @@ between the actions and the more button, Home and End jump. A server renders eve
 | `placement`      | `ToolbarPlacement \| null` | Edge to edge, or a detached floating bar; absent means the skin's. |
 | `label`          | `string \| null`           | The toolbar's accessible name.                                     |
 | `overflow-label` | `string`                   | The more button's name; "More" by default.                         |
-| `folded`         | `IconButton[]`             |                                                                    |
 
 | Slot       | Description                       |
 | ---------- | --------------------------------- |
@@ -2060,7 +2105,6 @@ Below the anchor, or above when there is no room.
 | `hide-delay` | `number`  | How long it stays after the pointer leaves, in ms; 100 by default.     |
 | `disabled`   | `boolean` | Never shows (the contract's `enabled`, inverted).                      |
 | `open`       | `boolean` | Shown whatever the pointer and focus do (for documentation and tests). |
-| `visible`    | `boolean` |                                                                        |
 
 | Slot      | Description |
 | --------- | ----------- |
@@ -2107,7 +2151,12 @@ right-to-left Left and Right swap. Stale keys are ignored. Give it a height if t
 | `speed-search` | `CamoSpeedSearchMode \| "" \| null` | `filter` (or empty) or `jump`: typing searches the labels instead of jumping by first letters. |
 | `caption`      | `string`                            | Names the tree for screen readers (required).                                                  |
 | `multi-select` | `boolean`                           | Any number of nodes can be selected; a click or Space toggles.                                 |
-| `focused`      | `string \| null`                    |                                                                                                |
+
+| Property   | Type                      | Description                                     |
+| ---------- | ------------------------- | ----------------------------------------------- |
+| `nodes`    | `readonly CamoTreeNode[]` | The root nodes; a property, since it is a list. |
+| `expanded` | `Iterable<string>`        | The keys of the expanded nodes.                 |
+| `selected` | `Iterable<string>`        | The keys of the selected nodes.                 |
 
 | Event                  | Description                                   |
 | ---------------------- | --------------------------------------------- |
@@ -2164,6 +2213,10 @@ visual.
 | `categories` | `readonly string[]`      | The row headings, a JSON list.     |
 | `series`     | `readonly ChartSeries[]` | A JSON list of `{ name, values }`. |
 
+| Property | Type                                       | Description                              |
+| -------- | ------------------------------------------ | ---------------------------------------- |
+| `format` | `((value: number) => string) \| undefined` | How values are written; a property only. |
+
 ### `<camo-chart-frame>`
 
 `<camo-chart-frame title="Uptime" summary="Uptime, 99.9% this month"><my-drawing></my-drawing></camo-chart-frame>`
@@ -2197,6 +2250,10 @@ reports; the app owns the legend's state and `show-table`.
 
 `<camo-charts-provider .renderer=${mine}>`: replaces the drawing of the marks for the charts inside. The frame, axes,
 legend, tooltip, keys and tables stay.
+
+| Property   | Type                    | Description                                                      |
+| ---------- | ----------------------- | ---------------------------------------------------------------- |
+| `renderer` | `ChartRenderer \| null` | What draws the charts inside; a property, since it is an object. |
 
 | Slot      | Description  |
 | --------- | ------------ |
@@ -2263,6 +2320,10 @@ a bar chart.
 | `show-table`  | `boolean`             | The data as a table instead of the plot.                  |
 | `plot-height` | `number`              | The plot's height in px.                                  |
 | `chart-style` | `string`              | JSON overrides of the chart style.                        |
+
+| Property      | Type                                  | Description                              |
+| ------------- | ------------------------------------- | ---------------------------------------- |
+| `valueFormat` | `((value: number) => string) \| null` | How values are written; a property only. |
 
 | Slot     | Description                                    |
 | -------- | ---------------------------------------------- |

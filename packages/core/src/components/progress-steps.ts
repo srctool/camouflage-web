@@ -53,7 +53,7 @@ export class CamoStep extends LitElement {
   declare description: string | null;
   declare state: StepStatus | null;
   declare clickable: boolean;
-  /** Set by the steps. */
+  /** @ignore Set by the steps. */
   declare status: StepStatus;
   declare index: number;
   declare count: number;
@@ -79,6 +79,7 @@ export class CamoStep extends LitElement {
     void this.#press;
   }
 
+  /** @ignore Read by the steps. */
   get resolved(): StepStatus {
     return this.state ?? this.status;
   }

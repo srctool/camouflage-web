@@ -55,10 +55,13 @@ export class CamoTab extends LitElement {
   declare disabled: boolean;
   /** Set by the bar. */
   declare selected: boolean;
+  /** @ignore Set by the component around it. */
   declare scrollable: boolean;
+  /** @ignore Set by the component around it. */
   declare appearance: Appearance | null;
-  /** The bar draws one sliding indicator, so the tab does not draw its own. */
+  /** @ignore The bar draws one sliding indicator, so the tab does not draw its own. */
   declare indicated: boolean;
+  /** @ignore Set by the component around it. */
   declare position: { index: number; size: number } | null;
 
   readonly #internals: ElementInternals = this.attachInternals();

@@ -75,7 +75,7 @@ export class CamoChip extends LitElement {
   declare selected: boolean;
   declare removable: boolean;
   declare disabled: boolean;
-  /** Set by a single-choice `camo-chip-group`: the chip is a radio, not a toggle button. */
+  /** @ignore Set by a single-choice `camo-chip-group`: the chip is a radio, not a toggle button. */
   declare radio: boolean;
 
   readonly #internals: ElementInternals = this.attachInternals();
@@ -115,6 +115,7 @@ export class CamoChip extends LitElement {
     });
   }
 
+  /** @ignore Read by the group. */
   get kind(): ChipKind {
     return chipKind(this);
   }
@@ -244,6 +245,7 @@ export class CamoChipGroup extends CamoControl {
   `;
 
   declare value: string;
+  /** The selected values when several can be chosen; a property, since it is a list. */
   declare values: string[];
   declare multiple: boolean;
   declare layout: ChipLayout;

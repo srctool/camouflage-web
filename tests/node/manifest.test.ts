@@ -53,6 +53,21 @@ describe("the manifest against the contract", () => {
     expect(checkManifest(manifest, CONTRACTS, aliases)).toEqual([]);
   });
 
+  it("publishes no internal state or private events", () => {
+    // The config's plugin (tools/manifest-public.mjs) is what keeps these out.
+    const find = (tag: string) =>
+      manifest.modules.flatMap((m) => m.declarations ?? []).find((d) => d.tagName === tag)!;
+    const attributes = (tag: string) => find(tag).attributes?.map((a) => a.name) ?? [];
+    const events = (tag: string) => find(tag).events?.map((e) => e.name) ?? [];
+    expect(attributes("camo-data-table")).toContain("column-controls");
+    expect(attributes("camo-data-table")).not.toContain("chosen"); // `state: true`
+    expect(attributes("camo-scrollbar")).not.toContain("thumbs"); // `state: true`, not protected
+    expect(attributes("camo-select")).not.toContain("open"); // inherited state
+    expect(events("camo-tool-window")).toEqual([]); // events between a window and its layout
+    expect(events("camo-paged-list")).toContain("camo-load-more");
+    expect(events("camo-paged-list")).not.toContain("name");
+  });
+
   it("fails when a slot, an enum value, an event or a component is missing", () => {
     const broken = structuredClone(manifest);
     const declarations = broken.modules.flatMap((m) => m.declarations ?? []);

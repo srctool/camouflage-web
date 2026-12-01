@@ -111,7 +111,7 @@ export class CamoMenuItem extends LitElement {
 
   static override styles: CSSResult = css``;
 
-  /** Set by a searching menu. */
+  /** @ignore Set by a searching menu. */
   declare matches_: CamoMatchRanges | undefined;
   declare text: string;
   declare trailingText: string | null;

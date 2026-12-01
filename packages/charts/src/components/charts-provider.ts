@@ -22,6 +22,7 @@ export class CamoChartsProvider extends LitElement {
     }
   `;
 
+  /** What draws the charts inside; a property, since it is an object. */
   declare renderer: ChartRenderer | null;
 
   readonly #provider = new ContextProvider(this, { context: chartRendererContext });

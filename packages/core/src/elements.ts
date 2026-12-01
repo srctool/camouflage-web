@@ -226,15 +226,12 @@ declare global {
     "camo-changed": CustomEvent;
     load: CustomEvent;
     error: CustomEvent;
-    name: Event;
     "camo-load-more": CustomEvent;
     "camo-refresh": CustomEvent;
     "camo-search": CustomEvent<{ query: string }>;
     "camo-query": CustomEvent<CamoQueryDetail>;
     "camo-action": CustomEvent;
     "camo-resize": CustomEvent;
-    ACTION: CustomEvent;
-    CHANGED: CustomEvent;
     "camo-selected-change": CustomEvent<CamoKeysDetail>;
     "camo-load-children": CustomEvent<CamoLoadChildrenDetail>;
   }

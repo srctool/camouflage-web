@@ -52,7 +52,9 @@ export class CamoSegment extends LitElement {
   declare disabled: boolean;
   /** Set by the control. */
   declare selected: boolean;
+  /** @ignore Set by the component around it. */
   declare position: SegmentPosition;
+  /** @ignore Set by the component around it. */
   declare multiple: boolean;
 
   readonly #internals: ElementInternals = this.attachInternals();

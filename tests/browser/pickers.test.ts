@@ -198,6 +198,11 @@ describe.each(SKINS)("camo-date-picker under %s", (skin) => {
     ...p.shadowRoot!.querySelectorAll<HTMLElement>("camo-button"),
   ];
   const calendar = (p: Element): El => p.shadowRoot!.querySelector("camo-calendar") as El;
+  // An empty picker opens on the real month, so a test that taps fixed dates pins the month first.
+  const showNovember = async (root: HTMLElement, p: Element): Promise<void> => {
+    calendar(p).setAttribute("month", "2026-11");
+    await settled(root);
+  };
 
   it("shows the date in the locale's format and announces itself as a pop-up", async () => {
     const root = await page(
@@ -278,6 +283,7 @@ describe.each(SKINS)("camo-date-picker under %s", (skin) => {
     );
     const p = q(root, "camo-date-picker");
     await p.show();
+    await showNovember(root, p);
     expect(buttons(p)).toHaveLength(0);
     day(calendar(p), "2026-11-20").click();
     await tick();
@@ -308,6 +314,7 @@ describe.each(SKINS)("camo-date-picker under %s", (skin) => {
     );
     const p = q(root, "camo-date-picker");
     await p.show();
+    await showNovember(root, p);
     const [clear, done] = buttons(p);
     expect(done!.hasAttribute("disabled")).toBe(true);
     day(calendar(p), "2026-11-10").click();

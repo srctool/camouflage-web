@@ -60,6 +60,7 @@ export class CamoNavItem extends LitElement {
   declare disabled: boolean;
   /** Set by the chrome. */
   declare selected: boolean;
+  /** @ignore Set by the component around it. */
   declare placement: NavPlacement;
 
   readonly #internals: ElementInternals = this.attachInternals();

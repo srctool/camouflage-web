@@ -175,9 +175,11 @@ export class CamoCommandPalette extends LitElement {
   declare open: boolean;
   declare label: string | null;
   declare placeholder: string;
+  /** Where the results come from; a property, since it is a list. */
   declare sources: readonly CamoCommandSource[];
   /** The ids run recently, the latest first. */
   declare recent: readonly string[];
+  /** @ignore What is typed in the field. */
   declare query: string;
   declare protected groups: Group[];
   declare protected active: number;
