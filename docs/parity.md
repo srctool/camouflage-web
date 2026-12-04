@@ -49,11 +49,11 @@ search, table columns, drawn scrollbars in Camouflage's own containers, context 
 | Server rendering  | some looks need a browser ([server-rendering.md](server-rendering.md))                                              |
 | Safari's keyboard | plain Tab skips native buttons unless the user enables it; Option+Tab reaches them                                  |
 
-## Follow-ups to open
+## Follow-ups
 
-1. Dividers between tool windows stacked on one edge.
-2. Theme fields and strings for speed search, document tabs and the command palette.
-3. Per-tab and per-header actions for assistive technology.
-4. Measure Liquid Glass on a mid-range device.
-5. Run the Tauri sample on Windows and Linux.
-6. A shared scenario list for the Kotlin and Flutter screenshot suites.
+1. Dividers between tool windows stacked on one edge (#94).
+2. Theme fields and strings for speed search, document tabs and the command palette (#95).
+3. Per-tab and per-header actions for assistive technology (#96).
+4. Measure Liquid Glass on a mid-range device (#97).
+5. Run the Tauri sample on Windows and Linux (#98).
+6. A shared scenario list for the Kotlin and Flutter screenshot suites (#99).
