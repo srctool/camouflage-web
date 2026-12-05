@@ -43,6 +43,8 @@ describe("camouflage-contract.json", () => {
     button: ["touchTarget"],
     iconButton: ["touchTarget"],
     dialog: ["actionGap", "sectionGap"],
+    // The words of the header menu: text, not CSS values (see `STRING_FIELDS`).
+    dataTable: ["hideColumn", "columns", "resetWidths", "moveEarlier", "moveLater"],
   };
   // A button's component-theme field `padding` is its style field `paddingInline` (a logical property), and so on.
   const STYLE_KEY: Record<string, Record<string, string>> = {

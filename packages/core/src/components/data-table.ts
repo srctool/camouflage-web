@@ -22,6 +22,7 @@ import { highlighted } from "../skin/highlight.ts";
 import { CamouflageController } from "../controller.ts";
 import { cssBlock } from "../style.ts";
 import { tokens } from "../theme/shape.ts";
+import { themeString } from "../theme/strings.ts";
 
 const SLOTS = { empty: "empty", footer: "footer" } as const;
 
@@ -359,13 +360,27 @@ export class CamoDataTable extends LitElement {
     const key = this.chosen ?? "";
     const hidden = new Set(this.columnState.hidden ?? []);
     const shown = this.#columns().length;
+    const say = (field: string, fallback: string): string =>
+      themeString(this, "dataTable", field, fallback);
+    const at = this.#columns().findIndex((c) => c.key === key);
+    const movable = this.#column(key)?.reorderable !== false;
     return html`<camo-menu style="display: contents" .manual=${true}>
       <camo-menu-item
-        text="Hide column"
+        text=${say("moveEarlier", "Move earlier")}
+        ?disabled=${!movable || at <= 0}
+        @click=${(): void => this.#arrange(moveColumn(this.columns, this.columnState, key, at - 1))}
+      ></camo-menu-item>
+      <camo-menu-item
+        text=${say("moveLater", "Move later")}
+        ?disabled=${!movable || at < 0 || at >= shown - 1}
+        @click=${(): void => this.#arrange(moveColumn(this.columns, this.columnState, key, at + 1))}
+      ></camo-menu-item>
+      <camo-menu-item
+        text=${say("hideColumn", "Hide column")}
         ?disabled=${shown <= 1 || this.#column(key)?.hideable === false}
         @click=${(): void => this.#arrange(hideColumn(this.columns, this.columnState, key))}
       ></camo-menu-item>
-      <camo-menu-submenu text="Columns">
+      <camo-menu-submenu text=${say("columns", "Columns")}>
         ${this.columns.map(
           (c) => html`<camo-menu-item
             text=${c.header}
@@ -382,7 +397,7 @@ export class CamoDataTable extends LitElement {
         )}
       </camo-menu-submenu>
       <camo-menu-item
-        text="Reset widths"
+        text=${say("resetWidths", "Reset widths")}
         @click=${(): void => this.#arrange({ ...this.columnState, widths: {} })}
       ></camo-menu-item>
     </camo-menu>`;

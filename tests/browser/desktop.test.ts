@@ -664,6 +664,57 @@ describe.each(SKINS)("document tabs under %s", (skin) => {
     expect(all().map((t) => t.tabIndex)).toEqual([0, -1, -1]);
   });
 
+  it("offers close, pin and move in every tab's menu from the keyboard, in the theme's words", async () => {
+    const { tabs, all, ids, closed } = await setup();
+    const menuItems = (): HTMLElement[] => [
+      ...tabs.shadowRoot!.querySelectorAll<HTMLElement>("camo-menu-item"),
+    ];
+    const item = (text: string): HTMLElement =>
+      menuItems().find((m) => m.getAttribute("text") === text)!;
+    const open = async (i: number): Promise<void> => {
+      all()[i]!.focus();
+      await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+      await tick(80);
+    };
+    await open(0);
+    expect(menuItems().map((m) => m.getAttribute("text"))).toEqual([
+      "Close",
+      "Pin",
+      "Move earlier",
+      "Move later",
+    ]);
+    expect(item("Move earlier").hasAttribute("disabled")).toBe(true);
+    item("Move later").click();
+    await tick(80);
+    expect(ids()).toEqual(["d1", "d0", "d2"]);
+    await open(1);
+    item("Pin").click();
+    await tick(80);
+    expect(ids()).toEqual(["d0", "d1", "d2"]);
+    await open(0);
+    expect(menuItems().map((m) => m.getAttribute("text"))).toEqual([
+      "Unpin",
+      "Move earlier",
+      "Move later",
+    ]);
+    expect(item("Move later").hasAttribute("disabled")).toBe(true);
+    item("Unpin").click();
+    await tick(80);
+    await open(2);
+    item("Close").click();
+    expect(closed).toEqual(["d2"]);
+    applyTheme(q(tabs.getRootNode() as unknown as HTMLElement, "camo-provider"), {
+      components: { documentTabs: { close: "Schließen", moveLater: "Später" } },
+    });
+    await open(1);
+    expect(menuItems().map((m) => m.getAttribute("text"))).toEqual([
+      "Schließen",
+      "Pin",
+      "Move earlier",
+      "Später",
+    ]);
+  });
+
   it("picks by click and arrows, and asks to close by button, Delete and middle click", async () => {
     const { tabs, all, closed } = await setup();
     all()[0]!.focus();
@@ -830,6 +881,26 @@ describe.each(SKINS)("table columns the user arranges, under %s", (skin) => {
     await userEvent.keyboard("{ArrowRight}");
     await tick();
     expect(table.shadowRoot!.activeElement).toBe(heads()[2]);
+  });
+
+  it("moves a column earlier or later from the header menu, and not past the ends", async () => {
+    const { table, heads, keys } = await setup();
+    const item = (text: string): HTMLElement =>
+      table.shadowRoot!.querySelector<HTMLElement>(`camo-menu-item[text="${text}"]`)!;
+    heads()[0]!.focus();
+    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+    await tick(80);
+    expect(item("Move earlier").hasAttribute("disabled")).toBe(true);
+    item("Move later").click();
+    await tick(80);
+    expect(keys()).toEqual(["author", "message", "date"]);
+    heads()[2]!.focus();
+    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+    await tick(80);
+    expect(item("Move later").hasAttribute("disabled")).toBe(true);
+    item("Move earlier").click();
+    await tick(80);
+    expect(keys()).toEqual(["author", "date", "message"]);
   });
 
   it("reorders by drag, and hides and shows columns from the header menu, never the last", async () => {

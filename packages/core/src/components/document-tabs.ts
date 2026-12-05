@@ -322,7 +322,8 @@ export class CamoDocumentTabs extends LitElement {
     if (isServer) return;
     onContextRequest(this, (x, y, path) => {
       const document_ = this.#documentAt(path);
-      const entries = document_ === undefined ? [] : (this.actions?.(document_) ?? []);
+      if (document_ === undefined) return false;
+      const entries = [...(this.actions?.(document_) ?? []), ...this.#builtIn(document_)];
       if (entries.length === 0) return false;
       void this.#openMenu(entries, pointAnchor(x, y, deepActive()));
       return true;
@@ -336,6 +337,35 @@ export class CamoDocumentTabs extends LitElement {
   // A word the app's theme may change (`components.documentTabs`).
   #say(field: string, fallback: string): string {
     return themeString(this, "documentTabs", field, fallback);
+  }
+
+  // What every tab's menu offers after the app's own entries, without the app asking: the actions the pointer has as a button, a drag and a middle click,
+  // reachable by the Menu key and by assistive technology.
+  #builtIn(d: CamoDocument): CamoDocumentAction[] {
+    const shown = this.#arranged().map((x) => x.id);
+    const pinned = this.#pinnedSet();
+    const group = shown.filter((id) => pinned.has(id) === pinned.has(d.id));
+    const at = group.indexOf(d.id);
+    const first = shown.indexOf(group[0]!);
+    const entries: CamoDocumentAction[] = [];
+    if (d.closable !== false && !pinned.has(d.id))
+      entries.push({ text: this.#say("close", "Close"), onSelect: () => this.requestClose(d.id) });
+    entries.push(
+      pinned.has(d.id)
+        ? { text: this.#say("unpin", "Unpin"), onSelect: () => this.unpin(d.id) }
+        : { text: this.#say("pin", "Pin"), onSelect: () => this.pin(d.id) },
+      {
+        text: this.#say("moveEarlier", "Move earlier"),
+        disabled: at <= 0,
+        onSelect: () => this.move(d.id, first + at - 1),
+      },
+      {
+        text: this.#say("moveLater", "Move later"),
+        disabled: at >= group.length - 1,
+        onSelect: () => this.move(d.id, first + at + 1),
+      },
+    );
+    return entries;
   }
 
   #arranged(): CamoDocument[] {
