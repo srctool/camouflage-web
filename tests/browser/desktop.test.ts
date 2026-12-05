@@ -1030,6 +1030,60 @@ describe.each(SKINS)("the dock layout under %s", (skin) => {
     expect(dock.snapshot()).toEqual(saved);
   });
 
+  it("moves the line between windows stacked on one edge, from the keyboard and the pointer, and keeps it in the snapshot", async () => {
+    const { dock, win, stripe } = await setup();
+    expect(dock.querySelector('[data-stack="left"]')).toBeNull();
+    stripe("log").click();
+    await tick(80);
+    const divider = inner(dock, '.divider[data-stack="left"]');
+    expect(divider.getAttribute("aria-label")).toBe("Resize files and log");
+    const files = box(win("files")).height;
+    const log = box(win("log")).height;
+    expect(Math.abs(files - log)).toBeLessThan(2);
+    divider.focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    await tick();
+    expect(box(win("files")).height).toBeGreaterThan(files + 40);
+    expect(box(win("files")).height + box(win("log")).height).toBeCloseTo(files + log, 0);
+    // The pointer moves it too, and neither window shrinks below a header.
+    const at = box(divider);
+    const init = { bubbles: true, button: 0, pointerId: 1 };
+    divider.dispatchEvent(
+      new PointerEvent("pointerdown", { ...init, clientX: at.x + 2, clientY: at.y + 2 }),
+    );
+    window.dispatchEvent(
+      new PointerEvent("pointermove", { ...init, clientX: at.x + 2, clientY: at.y - 2000 }),
+    );
+    window.dispatchEvent(new PointerEvent("pointerup", init));
+    await tick();
+    expect(box(win("files")).height).toBeGreaterThanOrEqual(47);
+    expect(box(win("files")).height).toBeLessThan(files - 40);
+    const saved = dock.snapshot();
+    expect(Object.keys(saved.weights ?? {}).sort()).toEqual(["files", "log"]);
+    dock.apply({ ...saved, weights: { files: 1, log: 3 } });
+    await tick();
+    expect(box(win("log")).height).toBeGreaterThan(box(win("files")).height * 2);
+    // A snapshot saved before stacks had weights still loads, and shares equally.
+    const { weights: _, ...old } = saved;
+    void _;
+    dock.apply(old);
+    await tick();
+    expect(Math.abs(box(win("files")).height - box(win("log")).height)).toBeLessThan(2);
+  });
+
+  it("shares a bottom stack by width and mirrors its keys in a right-to-left page", async () => {
+    const { dock, win, stripe } = await setup("rtl");
+    stripe("runs").click();
+    await tick(80);
+    const divider = inner(dock, '.divider[data-stack="bottom"]');
+    expect(box(win("terminal")).x).toBeGreaterThan(box(win("runs")).x);
+    const width = box(win("terminal")).width;
+    divider.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await tick();
+    expect(box(win("terminal")).width).toBeGreaterThan(width);
+  });
+
   it("focuses a window for the app's shortcut, returns to the center on Escape and mirrors", async () => {
     const { root, dock, win } = await setup("rtl");
     await dock.focusWindow("details");
