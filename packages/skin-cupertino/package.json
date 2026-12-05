@@ -1,6 +1,6 @@
 {
   "name": "@srctool/camouflage-skin-cupertino",
-  "version": "0.2.0-alpha.0",
+  "version": "0.2.0",
   "description": "The cupertino skin for Camouflage for web: renderers, surface treatment, interaction feedback and starter themes.",
   "license": "Apache-2.0",
   "repository": {

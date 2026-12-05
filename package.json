@@ -4,6 +4,9 @@
   "type": "module",
   "description": "Camouflage for web: Web Components in TypeScript and Lit (the third platform next to Kotlin and Flutter).",
   "license": "Apache-2.0",
+  "camouflage": {
+    "parity": true
+  },
   "packageManager": "pnpm@12.21.0",
   "engines": {
     "node": ">=22"

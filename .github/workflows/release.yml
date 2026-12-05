@@ -1,16 +1,17 @@
 name: Release (npm)
 
 # Push a tag <package>-v<version> on main to publish packages/<package>:
-#   git tag core-v0.2.0-alpha.1 && git push origin core-v0.2.0-alpha.1
+#   git tag core-v0.2.0 && git push origin core-v0.2.0
 # The package is the folder under packages/ (core, skin-minimal, skin-material, skin-cupertino,
 # skin-fluent, skin-carbon, charts); the version must equal the one in that
-# package.json, and before parity with Kotlin and Dart only 0.x.y-alpha.N is accepted (tools/release-check.mjs).
+# package.json, and unless `camouflage.parity` is set in the root package.json only 0.x.y-alpha.N is accepted
+# (tools/release-check.mjs).
 #
 # Authentication is npm trusted publishing (GitHub OIDC): no npm token is stored anywhere. The owner enables it once per
 # package on npmjs.com (Settings, Trusted Publisher: GitHub Actions, organization srctool, repository camouflage-web,
 # workflow filename release.yml, environment npm). See docs/publishing.md.
 #
-# DRY RUN: until the release milestone (W10) the publish step is `npm publish --dry-run`. Set DRY_RUN to "false" then.
+# DRY_RUN is "false": a pushed tag publishes. A manual run of this workflow is always a dry run.
 # Run it by hand from the Actions tab (workflow_dispatch) with a tag name to rehearse without pushing a tag.
 # Publish core before the skins and the charts: each depends on that exact core version.
 on:
@@ -32,7 +33,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DRY_RUN: "true"
+  DRY_RUN: "false"
 
 jobs:
   release:

@@ -1,6 +1,6 @@
 {
   "name": "@srctool/camouflage-skin-carbon",
-  "version": "0.2.0-alpha.0",
+  "version": "0.2.0",
   "description": "The carbon skin for Camouflage for web: renderers, surface treatment, interaction feedback and starter themes; `./factory` makes a theme from your color.",
   "license": "Apache-2.0",
   "repository": {

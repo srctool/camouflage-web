@@ -1,6 +1,6 @@
 {
   "name": "@srctool/camouflage-charts",
-  "version": "0.2.0-alpha.0",
+  "version": "0.2.0",
   "description": "Camouflage for web: charts without a chart library (sparkline, line, bar and pie), drawn with SVG and HTML.",
   "license": "Apache-2.0",
   "repository": {

@@ -3,8 +3,8 @@
 An audit for W10, against Kotlin `v0.2.0` (2026-11-21) and Flutter `0.2.0`.
 
 **Result (updated after W10): every component Kotlin and Flutter 0.2.0 have is now on the web.** The differences below
-remain. Releases stay `0.x.y-alpha.N` until `camouflage.parity` is set in the root `package.json`, which has not been
-done: it is a release decision.
+remain. `camouflage.parity` is set in the root `package.json`, so `0.2.0` is published as `0.2.0`, with `latest` as its
+dist-tag. The differences below, and what was not checked on real devices, are in the release notes.
 
 ## What was checked
 
