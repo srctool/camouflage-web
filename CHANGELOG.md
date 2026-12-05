@@ -1,9 +1,13 @@
 # Changelog
 
 All notable changes to the web packages. The format follows Keep a Changelog; versions follow Semantic Versioning, and
-stay `0.x.y-alpha.N` until the web library is at parity with Kotlin and Flutter ([docs/parity.md](docs/parity.md)).
+match Kotlin and Flutter: the web library is at parity with their `0.2.0` ([docs/parity.md](docs/parity.md)).
 
-## [Unreleased]: the first preview, 0.2.0-alpha
+## [Unreleased]
+
+## [0.2.0]: 2026-12-05 (set the date when it is tagged)
+
+The first release: the same components, themes and skins as Kotlin and Flutter `0.2.0`, as Web Components.
 
 ### Added
 
@@ -16,7 +20,15 @@ stay `0.x.y-alpha.N` until the web library is at parity with Kotlin and Flutter 
 - `@srctool/camouflage-charts`: sparkline, line, area, bar, pie and donut with a table fallback.
 - Server rendering with hydration, typings for React and Vue, Custom Elements Manifests.
 
+- Dividers between tool windows stacked on one dock edge; the dock snapshot keeps their shares (`weights`).
+- The words of speed search, the command palette, document tabs and the data table's header menu come from the theme
+  (`components.speedSearch`, `commandPalette`, `documentTabs`, `dataTable`), as plain text.
+- Every document tab's menu offers Close, Pin and Move earlier or later; a table header's menu offers Move earlier or
+  later, for assistive technology and the Menu key.
+
 ### Known gaps
 
-- See [docs/parity.md](docs/parity.md) (what Kotlin and Flutter have that the web does not) and
+- See [docs/parity.md](docs/parity.md) (the smaller differences from Kotlin and Flutter) and
   [docs/server-rendering.md](docs/server-rendering.md).
+- Not checked on real devices: VoiceOver, NVDA and TalkBack passes ([docs/accessibility.md](docs/accessibility.md)); the
+  Tauri sample on Windows and Linux; the cost of Liquid Glass on a mid-range device.

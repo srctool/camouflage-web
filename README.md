@@ -97,8 +97,9 @@ pnpm exec playwright install chromium firefox webkit   # once
 ## Publishing
 
 Packages are published to npm under the `@srctool` scope from GitHub Actions with provenance and no stored token
-(npm trusted publishing). Until the web port reaches parity with Kotlin and Flutter `0.2.0`, versions are
-`0.2.0-alpha.N`, never a number that claims parity. Tags are per package, like `core-v0.2.0-alpha.1`. See
+(npm trusted publishing). The web port is at parity with Kotlin and Flutter `0.2.0` and takes the same version
+numbers (`camouflage.parity` in the root `package.json`); a version before parity would be `0.x.y-alpha.N`. Tags are per
+package, like `core-v0.2.0`. See
 [docs/publishing.md](docs/publishing.md).
 
 ## License
