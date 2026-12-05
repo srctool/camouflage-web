@@ -11,7 +11,7 @@ name: Release (npm)
 # package on npmjs.com (Settings, Trusted Publisher: GitHub Actions, organization srctool, repository camouflage-web,
 # workflow filename release.yml, environment npm). See docs/publishing.md.
 #
-# DRY RUN: until the release milestone (W10) the publish step is `npm publish --dry-run`. Set DRY_RUN to "false" then.
+# DRY_RUN is "false": a pushed tag publishes. A manual run of this workflow is always a dry run.
 # Run it by hand from the Actions tab (workflow_dispatch) with a tag name to rehearse without pushing a tag.
 # Publish core before the skins and the charts: each depends on that exact core version.
 on:
@@ -33,7 +33,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DRY_RUN: "true"
+  DRY_RUN: "false"
 
 jobs:
   release:
