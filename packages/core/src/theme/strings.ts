@@ -8,7 +8,17 @@ import { kebab } from "./tokens.ts";
 export const STRING_FIELDS: Readonly<Record<string, readonly string[]>> = {
   speedSearch: ["noMatches", "oneMatch", "matches"],
   commandPalette: ["label", "placeholder", "noResults", "loading"],
-  documentTabs: ["allDocuments", "modified", "pinned"],
+  documentTabs: [
+    "allDocuments",
+    "modified",
+    "pinned",
+    "close",
+    "pin",
+    "unpin",
+    "moveEarlier",
+    "moveLater",
+  ],
+  dataTable: ["hideColumn", "columns", "resetWidths", "moveEarlier", "moveLater"],
 };
 
 /** Plain text as a CSS string literal. */

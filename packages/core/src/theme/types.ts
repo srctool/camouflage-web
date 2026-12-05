@@ -470,6 +470,16 @@ export interface DataTableTheme {
   headerHeight?: string;
   rowHeight?: string;
   cellPadding?: string;
+  /** Text, as in `SpeedSearchTheme`: the header menu's "Hide column". */
+  hideColumn?: string;
+  /** The header menu's submenu of columns: "Columns". */
+  columns?: string;
+  /** "Reset widths". */
+  resetWidths?: string;
+  /** "Move earlier". */
+  moveEarlier?: string;
+  /** "Move later". */
+  moveLater?: string;
 }
 
 /** The fields of a tree theme. */
@@ -709,4 +719,14 @@ export interface DocumentTabsTheme {
   modified?: string;
   /** Said after the title of a pinned document: "pinned". */
   pinned?: string;
+  /** The tab menu's "Close". */
+  close?: string;
+  /** "Pin". */
+  pin?: string;
+  /** "Unpin". */
+  unpin?: string;
+  /** "Move earlier". */
+  moveEarlier?: string;
+  /** "Move later". */
+  moveLater?: string;
 }
