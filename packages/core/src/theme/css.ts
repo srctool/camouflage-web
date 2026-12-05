@@ -1,3 +1,4 @@
+import { cssString, STRING_FIELDS } from "./strings.ts";
 import { kebab, varName } from "./tokens.ts";
 import type { CamoTheme, PartialTheme } from "./types.ts";
 
@@ -27,7 +28,10 @@ export function themeEntries(theme: PartialTheme<CamoTheme>): [string, string][]
         value as Record<string, Record<string, string>>,
       ))
         for (const [field, v] of Object.entries(fields))
-          out.push([componentVar(component, field), v]);
+          out.push([
+            componentVar(component, field),
+            STRING_FIELDS[component]?.includes(field) === true ? cssString(v) : v,
+          ]);
     } else {
       const walk = (node: unknown, path: readonly string[]): void => {
         if (typeof node === "string") out.push([varName(path), node]);

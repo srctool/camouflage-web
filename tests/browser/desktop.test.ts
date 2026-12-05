@@ -1,6 +1,6 @@
 // W9's desktop foundations: menu submenus, the split pane, the scrollbar and densities.
 import "./helpers.ts";
-import { inspectAria } from "@srctool/camouflage-core";
+import { applyTheme, inspectAria } from "@srctool/camouflage-core";
 import type {
   CamoCommandPalette,
   CamoDockLayout,
@@ -1091,5 +1091,82 @@ describe.each(SKINS)("the dock layout under %s", (skin) => {
     expect(box(win("details")).x).toBeLessThan(box(win("files")).x);
     await userEvent.keyboard("{Escape}");
     expect(document.activeElement).toBe(q(root, "#main"));
+  });
+});
+
+describe.each(SKINS)("the words a theme gives the desktop tools, under %s", (skin) => {
+  const german = (root: HTMLElement): void =>
+    applyTheme(q(root, "camo-provider"), {
+      components: {
+        speedSearch: { noMatches: "Nichts", oneMatch: "ein Treffer", matches: "{count} Treffer" },
+        commandPalette: { label: "Befehle", placeholder: "Suchen", noResults: 'Nichts "gefunden"' },
+        documentTabs: { modified: "geändert", pinned: "angeheftet" },
+      },
+    });
+
+  it("speed search counts and says when nothing matches in the theme's words", async () => {
+    const root = await page(
+      skin,
+      `<camo-data-table caption="People" speed-search style="block-size: 240px"></camo-data-table>`,
+    );
+    german(root);
+    const table = q<CamoDataTable>(root, "camo-data-table");
+    table.columns = [{ key: "name", header: "Name" }];
+    table.rows = ["Ada", "Grace", "Linus", "Lina"].map((name) => ({ id: name, name }));
+    await settled(root);
+    table.shadowRoot!.querySelector<HTMLElement>("tbody tr")!.focus();
+    const status = (): string =>
+      inner(table, '[part="speed-search"]').textContent!.replace(/\s+/g, " ").trim();
+    await userEvent.keyboard("lin");
+    await tick(80);
+    expect(status()).toBe("lin 2 Treffer");
+    await userEvent.keyboard("u");
+    await tick(80);
+    expect(status()).toBe("linu ein Treffer");
+    await userEvent.keyboard("x");
+    await tick(80);
+    expect(status()).toBe("linux Nichts");
+  });
+
+  it("the command palette takes its name, placeholder and empty note from the theme, and an attribute wins", async () => {
+    const root = await page(skin, `<camo-command-palette></camo-command-palette>`);
+    german(root);
+    const palette = q<CamoCommandPalette>(root, "camo-command-palette");
+    palette.sources = [
+      { title: "Actions", items: [{ id: "a", title: "Git: Pull", onSelect: () => {} }] },
+    ];
+    palette.open = true;
+    await tick(80);
+    const input = inner(palette, "input");
+    expect(inner(palette, "dialog").getAttribute("aria-label")).toBe("Befehle");
+    expect(input.getAttribute("placeholder")).toBe("Suchen");
+    palette.placeholder = "Find";
+    await tick();
+    expect(input.getAttribute("placeholder")).toBe("Find");
+    await userEvent.keyboard("zzz");
+    await tick(80);
+    expect(inner(palette, '[role="status"]').textContent!.trim()).toBe('Nichts "gefunden"');
+  });
+
+  it("document tabs say modified and pinned in the theme's words, and fall back to English without one", async () => {
+    const root = await page(
+      skin,
+      `<div style="inline-size:900px"><camo-document-tabs label="Files" value="a"></camo-document-tabs></div>`,
+    );
+    const tabs = q<CamoDocumentTabs>(root, "camo-document-tabs");
+    tabs.documents = [
+      { id: "a", title: "a.ts", modified: true },
+      { id: "b", title: "b.ts" },
+    ];
+    tabs.pinned = ["b"];
+    await settled(root);
+    await tick(80);
+    const label = (i: number): string | null =>
+      tabs.shadowRoot!.querySelectorAll("camo-document-tab")[i]!.getAttribute("aria-label");
+    expect([label(0), label(1)]).toEqual(["b.ts, pinned", "a.ts, modified"]);
+    german(root);
+    tabs.requestUpdate();
+    await tick(80);
+    expect([label(0), label(1)]).toEqual(["b.ts, angeheftet", "a.ts, geändert"]);
   });
 });

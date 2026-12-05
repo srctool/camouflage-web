@@ -277,6 +277,7 @@ export {
   schemeStylesheet,
   tokenSetVar,
 } from "./theme/css.ts";
+export { cssString, parseCssString, themeString } from "./theme/strings.ts";
 export { validateTheme } from "./theme/validate.ts";
 export type { ThemeIssue } from "./theme/validate.ts";
 export { contrastRatio, parseColor } from "./theme/color.ts";

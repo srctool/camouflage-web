@@ -4,6 +4,7 @@ import { html } from "lit";
 import type { ReactiveControllerHost, TemplateResult } from "lit";
 
 import type { CamoSpeedSearchMode } from "../skin/types.ts";
+import { themeString } from "../theme/strings.ts";
 
 export type { CamoSpeedSearchMode } from "../skin/types.ts";
 
@@ -57,7 +58,14 @@ export class SpeedSearch {
   /** The overlay. Always rendered, so a screen reader hears it change. */
   overlay(matches: number): TemplateResult {
     const active = this.query !== "";
-    const count = matches === 0 ? "No matches" : matches === 1 ? "1 match" : `${matches} matches`;
+    const word = (field: string, fallback: string): string =>
+      themeString(this.#host, "speedSearch", field, fallback, { count: matches });
+    const count =
+      matches === 0
+        ? word("noMatches", "No matches")
+        : matches === 1
+          ? word("oneMatch", "1 match")
+          : word("matches", "{count} matches");
     const style = active
       ? "position: absolute; inset-block-start: 4px; inset-inline-start: 4px; z-index: 2; display: flex; gap: var(--camo-spacing-s); padding: var(--camo-spacing-xs) var(--camo-spacing-s); border: 1px solid var(--camo-color-outline-variant); border-radius: var(--camo-shape-small); background: var(--camo-color-surface-container-high); color: var(--camo-color-on-surface); font: var(--camo-type-label-large-weight) var(--camo-type-label-large-size) / var(--camo-type-label-large-line-height) var(--camo-type-label-large-family); pointer-events: none"
       : "position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%)";
