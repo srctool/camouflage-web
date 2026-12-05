@@ -641,7 +641,8 @@ headings, not by the line. A vertical divider takes the height of the row it sit
 `<camo-dock-layout><camo-tool-window name="files" heading="Files" edge="left">…</camo-tool-window><main>…</main></camo-dock-layout>`
 
 Tool windows around a center, as an IDE has them. Each edge with windows has a stripe of buttons that show and hide
-them; an edge's open windows share its dock, whose divider resizes it (drag, or arrows on the focused divider). A
+them; an edge's open windows share its dock, whose divider resizes it (drag, or arrows on the focused divider), and a
+divider between two stacked windows moves the line between them. A
 window can move to another edge or be maximized. Escape inside a window returns focus to the center, and
 `focusWindow(name)` is for the app's shortcuts. `left` and `right` are the start and end edges. The arrangement is
 `snapshot()`, which the app persists and gives back with `apply()`. Windows appear once scripting runs.

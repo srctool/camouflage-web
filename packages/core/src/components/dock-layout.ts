@@ -1,7 +1,16 @@
 import { LitElement, css, html, isServer, nothing } from "lit";
 import type { CSSResult, PropertyDeclarations, PropertyValues, TemplateResult } from "lit";
 import { applyAria } from "../behavior/aria.ts";
-import { DOCK_MAX, DOCK_MIN, dockMove, dockOpen, dockSize, emptyDock } from "../behavior/dock.ts";
+import {
+  DOCK_MAX,
+  DOCK_MIN,
+  dockDivide,
+  dockGrow,
+  dockMove,
+  dockOpen,
+  dockSize,
+  emptyDock,
+} from "../behavior/dock.ts";
 import type { CamoDockEdge, CamoDockSnapshot } from "../behavior/dock.ts";
 import { CamouflageController } from "../controller.ts";
 import { resolveIcon } from "../icons.ts";
@@ -181,7 +190,8 @@ export class CamoToolWindow extends LitElement {
  * `<camo-dock-layout><camo-tool-window name="files" heading="Files" edge="left">…</camo-tool-window><main>…</main></camo-dock-layout>`
  *
  * Tool windows around a center, as an IDE has them. Each edge with windows has a stripe of buttons that show and hide
- * them; an edge's open windows share its dock, whose divider resizes it (drag, or arrows on the focused divider). A
+ * them; an edge's open windows share its dock, whose divider resizes it (drag, or arrows on the focused divider), and a
+ * divider between two stacked windows moves the line between them. A
  * window can move to another edge or be maximized. Escape inside a window returns focus to the center, and
  * `focusWindow(name)` is for the app's shortcuts. `left` and `right` are the start and end edges. The arrangement is
  * `snapshot()`, which the app persists and gives back with `apply()`. Windows appear once scripting runs.
@@ -373,8 +383,14 @@ export class CamoDockLayout extends LitElement {
 
   /** The arrangement as plain data. */
   snapshot(): CamoDockSnapshot {
-    const { edges, open, sizes, maximized } = this.state;
-    return { edges: { ...edges }, open: [...open], sizes: { ...sizes }, maximized };
+    const { edges, open, sizes, maximized, weights } = this.state;
+    return {
+      edges: { ...edges },
+      open: [...open],
+      sizes: { ...sizes },
+      maximized,
+      weights: { ...weights },
+    };
   }
 
   /** Puts back a persisted arrangement. */
@@ -384,6 +400,7 @@ export class CamoDockLayout extends LitElement {
       open: [...snapshot.open],
       sizes: { ...snapshot.sizes },
       maximized: snapshot.maximized,
+      weights: { ...snapshot.weights },
     };
   }
 
@@ -442,6 +459,49 @@ export class CamoDockLayout extends LitElement {
     window.addEventListener("pointercancel", end);
   };
 
+  // The windows of an edge's stack with their sizes along the stack, for the divider after the `index`-th.
+  #measure(edge: CamoDockEdge): { name: string; size: number }[] {
+    return this.#shown(edge).map((w) => {
+      const box = w.getBoundingClientRect();
+      return { name: w.name, size: edge === "bottom" ? box.width : box.height };
+    });
+  }
+
+  // How much a pointer or an arrow toward the end of the stack grows the window before the divider.
+  #stackSign(edge: CamoDockEdge): number {
+    return edge === "bottom" && getComputedStyle(this).direction === "rtl" ? -1 : 1;
+  }
+
+  readonly #onStackKey = (edge: CamoDockEdge, index: number, event: KeyboardEvent): void => {
+    const keys = edge === "bottom" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
+    const at = keys.indexOf(event.key);
+    if (at < 0) return;
+    event.preventDefault();
+    const step = (at === 0 ? -1 : 1) * this.#stackSign(edge) * 24;
+    this.#change(dockDivide(this.state, this.#measure(edge), index, step));
+  };
+
+  readonly #onStackDown = (edge: CamoDockEdge, index: number, event: PointerEvent): void => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const stack = this.#measure(edge);
+    const at = (e: PointerEvent): number => (edge === "bottom" ? e.clientX : e.clientY);
+    const start = at(event);
+    const sign = this.#stackSign(edge);
+    const move = (e: PointerEvent): void => {
+      this.state = dockDivide(this.state, stack, index, (at(e) - start) * sign);
+    };
+    const end = (): void => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      this.#change({ ...this.state });
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  };
+
   override willUpdate(changed: PropertyValues<this>): void {
     void changed;
     applyAria(this, this.#internals, { role: "generic" });
@@ -449,6 +509,22 @@ export class CamoDockLayout extends LitElement {
 
   override updated(): void {
     for (const window of this.windows) window.maximized = this.state.maximized === window.name;
+    // Windows stacked on one edge share it by their weights.
+    for (const edge of EDGES) {
+      const stack = this.#shown(edge);
+      const grow = dockGrow(
+        this.state,
+        stack.map((w) => w.name),
+      );
+      stack.forEach((w, i) => (w.style.flexGrow = String(grow[i])));
+    }
+  }
+
+  #shown(edge: CamoDockEdge): CamoToolWindow[] {
+    const max = this.state.maximized;
+    return this.#on(edge).filter((w) =>
+      max === null ? this.state.open.includes(w.name) : w.name === max,
+    );
   }
 
   #on(edge: CamoDockEdge): CamoToolWindow[] {
@@ -479,6 +555,44 @@ export class CamoDockLayout extends LitElement {
     </div>`;
   }
 
+  // The divider between two windows stacked on one edge, after the `index`-th.
+  #stackDivider(edge: CamoDockEdge, shown: CamoToolWindow[], index: number): TemplateResult {
+    const skin = this.#cx.skin;
+    const renderer = skin?.splitPane;
+    const [a, b] = [shown[index]!, shown[index + 1]!];
+    const grow = dockGrow(
+      this.state,
+      shown.map((w) => w.name),
+    );
+    const share = Math.round((grow[index]! / (grow[index]! + grow[index + 1]!)) * 100);
+    return html`<div
+      class="divider ${edge === "bottom" ? "" : "across"}"
+      part="divider"
+      role="separator"
+      tabindex="0"
+      data-stack=${edge}
+      aria-label="Resize ${a.heading} and ${b.heading}"
+      aria-orientation=${edge === "bottom" ? "vertical" : "horizontal"}
+      aria-valuenow=${share}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      @keydown=${(e: KeyboardEvent): void => this.#onStackKey(edge, index, e)}
+      @pointerdown=${(e: PointerEvent): void => this.#onStackDown(edge, index, e)}
+    >
+      ${
+        renderer === undefined || skin === undefined
+          ? nothing
+          : renderer.render({
+              state: { dragging: false, collapsedBefore: false, collapsedAfter: false },
+              slots: {},
+              theme: tokens,
+              style: renderer.defaults(tokens),
+              skin,
+            })
+      }
+    </div>`;
+  }
+
   #dock(edge: CamoDockEdge): TemplateResult | typeof nothing {
     const max = this.state.maximized;
     const shown = this.#on(edge).filter((w) =>
@@ -491,7 +605,7 @@ export class CamoDockLayout extends LitElement {
       part="dock"
       style=${max !== null ? "" : edge === "bottom" ? `block-size: ${share}` : `inline-size: ${share}`}
     >
-      ${shown.map((w) => html`<slot name="tool-${w.name}"></slot>`)}
+      ${shown.map((w, i) => html`${i === 0 || max !== null ? nothing : this.#stackDivider(edge, shown, i - 1)}<slot name="tool-${w.name}"></slot>`)}
     </div>`;
     if (max !== null) return dock;
     const skin = this.#cx.skin;
