@@ -16,10 +16,14 @@ import {
   componentVar,
   contrastRatio,
   createCamoTheme,
+  cssString,
   parseColor,
+  parseCssString,
   schemeStylesheet,
   systemTypography,
   themeDeclarations,
+  themeEntries,
+  themeString,
   tokens,
   validateTheme,
 } from "@srctool/camouflage-core";
@@ -339,6 +343,9 @@ describe("createCamoTheme", () => {
       "iconButton",
       "button",
       "dialog",
+      "speedSearch",
+      "commandPalette",
+      "documentTabs",
     ]);
     expect(() =>
       createCamoTheme(base, { components: { button: { hieght: "48px" } } } as never),
@@ -501,5 +508,31 @@ describe("the other skins' theme factories", () => {
     expect(gray.light.colors.surface).toBe(carbonG10.colors.surface);
     expect(gray.dark.colors.surface).toBe(carbonG90.colors.surface);
     expect(gray.dark.tokenSets["carbonDensity"]).toEqual({ control: "32px" });
+  });
+});
+
+describe("component themes that hold text", () => {
+  it("quotes the words so a custom property carries them, and reads them back", () => {
+    const entries = themeEntries({
+      components: {
+        speedSearch: { matches: 'He said "{count}"\\', noMatches: "Nichts" },
+        button: { height: "48px" },
+      },
+    });
+    expect(entries).toEqual([
+      ["--camo-speed-search-matches", '"He said \\"{count}\\"\\\\"'],
+      ["--camo-speed-search-no-matches", '"Nichts"'],
+      ["--camo-button-height", "48px"],
+    ]);
+    expect(parseCssString(entries[0]![1])).toBe('He said "{count}"\\');
+    expect(parseCssString(cssString("a\nb"))).toBe("a\nb");
+    expect(parseCssString("none")).toBeNull();
+    expect(parseCssString("")).toBeNull();
+  });
+
+  it("answers the fallback without a browser", () => {
+    expect(
+      themeString({} as Element, "speedSearch", "matches", "{count} matches", { count: 3 }),
+    ).toBe("3 matches");
   });
 });

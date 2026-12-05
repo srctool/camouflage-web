@@ -1,4 +1,7 @@
 import type {
+  CommandPaletteTheme,
+  DocumentTabsTheme,
+  SpeedSearchTheme,
   ButtonGroupTheme,
   BreadcrumbTheme,
   CarouselTheme,
@@ -451,4 +454,12 @@ export const COMPONENT_FIELDS: { [C in keyof CamoComponentThemes]-?: readonly st
     actionGap: true,
     sectionGap: true,
   }),
+  speedSearch: keys<SpeedSearchTheme>({ noMatches: true, oneMatch: true, matches: true }),
+  commandPalette: keys<CommandPaletteTheme>({
+    label: true,
+    placeholder: true,
+    noResults: true,
+    loading: true,
+  }),
+  documentTabs: keys<DocumentTabsTheme>({ allDocuments: true, modified: true, pinned: true }),
 };

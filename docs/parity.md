@@ -35,7 +35,7 @@ search, table columns, drawn scrollbars in Camouflage's own containers, context 
 | Document tabs               | close and move are keys and a pointer button hidden from assistive technology                     | per-tab semantic actions |
 | Table columns               | header keys and the header menu; no per-header semantic actions                                   | semantic actions         |
 | Command palette             | each source returns at most `limit` rows; the list is not virtualized                             | virtualized              |
-| Speed search, adaptive nav  | strings are English; breakpoints are the provider's window size classes                           | theme strings and fields |
+| Adaptive navigation         | breakpoints are the provider's window size classes                                                | theme fields             |
 | Fluent dialog               | no close button                                                                                   | optional                 |
 
 ## Platform differences
@@ -50,8 +50,7 @@ search, table columns, drawn scrollbars in Camouflage's own containers, context 
 
 ## Follow-ups
 
-1. Theme fields and strings for speed search, document tabs and the command palette (#95).
-2. Per-tab and per-header actions for assistive technology (#96).
-3. Measure Liquid Glass on a mid-range device (#97).
-4. Run the Tauri sample on Windows and Linux (#98).
-5. A shared scenario list for the Kotlin and Flutter screenshot suites (#99).
+1. Per-tab and per-header actions for assistive technology (#96).
+2. Measure Liquid Glass on a mid-range device (#97).
+3. Run the Tauri sample on Windows and Linux (#98).
+4. A shared scenario list for the Kotlin and Flutter screenshot suites (#99).

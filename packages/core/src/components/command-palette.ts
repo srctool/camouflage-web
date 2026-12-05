@@ -8,6 +8,7 @@ import { resolveIcon } from "../icons.ts";
 import { highlighted } from "../skin/highlight.ts";
 import type { CamoMatchKind } from "../skin/types.ts";
 import { tokens } from "../theme/shape.ts";
+import { themeString } from "../theme/strings.ts";
 
 /** A row of the palette: an action, a file, anything that can be run. */
 export interface CamoCommandItem {
@@ -192,7 +193,7 @@ export class CamoCommandPalette extends LitElement {
     super();
     this.open = false;
     this.label = null;
-    this.placeholder = "Type to search";
+    this.placeholder = "";
     this.sources = [];
     this.recent = [];
     this.query = "";
@@ -341,6 +342,11 @@ export class CamoCommandPalette extends LitElement {
     this.#searching?.abort();
   }
 
+  // A word the app's theme may change (`components.commandPalette`).
+  #say(field: string, fallback: string): string {
+    return themeString(this, "commandPalette", field, fallback);
+  }
+
   #body(): TemplateResult {
     let index = 0;
     const total = this.#flat().length;
@@ -354,7 +360,7 @@ export class CamoCommandPalette extends LitElement {
         aria-autocomplete="list"
         aria-activedescendant=${total > 0 ? `row-${this.active}` : nothing}
         aria-label=${this.label ?? "Search"}
-        placeholder=${this.placeholder}
+        placeholder=${this.placeholder || this.#say("placeholder", "Type to search")}
         autocomplete="off"
         spellcheck="false"
         .value=${this.query}
@@ -368,7 +374,7 @@ export class CamoCommandPalette extends LitElement {
               ? nothing
               : html`<div role="group" aria-label=${group.source.title}>
                   <div class="head" aria-hidden="true">${group.source.title}</div>
-                  ${group.loading ? html`<div class="note">Loading…</div>` : nothing}
+                  ${group.loading ? html`<div class="note">${this.#say("loading", "Loading…")}</div>` : nothing}
                   ${group.rows.map(({ item, ranges }) => {
                     const at = index++;
                     const icon = item.icon === undefined ? null : resolveIcon(item.icon);
@@ -406,7 +412,7 @@ export class CamoCommandPalette extends LitElement {
                 </div>`,
           )}
         </div>
-        <div class="note" role="status">${total === 0 && settled ? "No results" : ""}</div>
+        <div class="note" role="status">${total === 0 && settled ? this.#say("noResults", "No results") : ""}</div>
       </camo-scrollbar>
     </div>`;
   }
@@ -425,7 +431,7 @@ export class CamoCommandPalette extends LitElement {
             theme: tokens,
           });
     return html`<dialog
-      aria-label=${this.label ?? "Command palette"}
+      aria-label=${this.label ?? this.#say("label", "Command palette")}
       @close=${this.#onClose}
       @click=${this.#onBackdrop}
     >

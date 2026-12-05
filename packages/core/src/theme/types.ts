@@ -189,6 +189,9 @@ export interface CamoComponentThemes {
   button?: ButtonTheme;
   iconButton?: IconButtonTheme;
   dialog?: DialogTheme;
+  speedSearch?: SpeedSearchTheme;
+  commandPalette?: CommandPaletteTheme;
+  documentTabs?: DocumentTabsTheme;
 }
 
 /** The fields of a card theme. */
@@ -671,4 +674,39 @@ export interface ScrollbarTheme {
   hoverThickness?: string;
   minThumb?: string;
   hideDelay?: string;
+}
+
+/**
+ * The words of speed search. Unlike every other component theme these are text, not CSS values: write them plainly, and
+ * the provider quotes them. `{count}` is replaced by the number of matches.
+ */
+export interface SpeedSearchTheme {
+  /** "No matches". */
+  noMatches?: string;
+  /** "1 match". */
+  oneMatch?: string;
+  /** "{count} matches". */
+  matches?: string;
+}
+
+/** The words of the command palette (text, as in `SpeedSearchTheme`). Each is the default; the element's own attribute wins. */
+export interface CommandPaletteTheme {
+  /** The name of the dialog: "Command palette". */
+  label?: string;
+  /** What the empty field says: "Type to search". */
+  placeholder?: string;
+  /** "No results". */
+  noResults?: string;
+  /** "Loading…". */
+  loading?: string;
+}
+
+/** The words of document tabs (text, as in `SpeedSearchTheme`). */
+export interface DocumentTabsTheme {
+  /** The name of the button that lists every document: "All documents". */
+  allDocuments?: string;
+  /** Said after the title of a document with unsaved changes: "modified". */
+  modified?: string;
+  /** Said after the title of a pinned document: "pinned". */
+  pinned?: string;
 }

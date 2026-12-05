@@ -140,6 +140,24 @@ export class FormComponent {
 The Svelte and Angular examples follow those frameworks' documented custom-element rules; they are not built in this
 repository's tests.
 
+## The words of the desktop tools
+
+Speed search, the command palette and document tabs say a few things themselves ("No matches", "No results", "modified").
+Change them in the theme's `components`, as plain text; `{count}` stands for a number. An attribute on the element, such as
+`placeholder`, wins over the theme.
+
+```js
+import { applyTheme } from "@srctool/camouflage-core";
+
+applyTheme(document.querySelector("camo-provider"), {
+  components: {
+    speedSearch: { noMatches: "Nichts", oneMatch: "ein Treffer", matches: "{count} Treffer" },
+    commandPalette: { label: "Befehle", placeholder: "Suchen", noResults: "Nichts gefunden", loading: "Lädt…" },
+    documentTabs: { allDocuments: "Alle Dokumente", modified: "geändert", pinned: "angeheftet" },
+  },
+});
+```
+
 ## Server rendering
 
 Render on the server with `@lit-labs/ssr` and load hydration support before the elements on the client:

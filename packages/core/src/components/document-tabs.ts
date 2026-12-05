@@ -13,6 +13,7 @@ import { resolveIcon } from "../icons.ts";
 import type { Appearance, TabState } from "../skin/types.ts";
 import { cssBlock } from "../style.ts";
 import { tokens } from "../theme/shape.ts";
+import { themeString } from "../theme/strings.ts";
 import type { CamoMenu } from "./menu.ts";
 
 /** An open document. */
@@ -332,6 +333,11 @@ export class CamoDocumentTabs extends LitElement {
     return this.pinned instanceof Set ? this.pinned : new Set(this.pinned);
   }
 
+  // A word the app's theme may change (`components.documentTabs`).
+  #say(field: string, fallback: string): string {
+    return themeString(this, "documentTabs", field, fallback);
+  }
+
   #arranged(): CamoDocument[] {
     const byId = new Map(this.documents.map((d) => [d.id, d]));
     return arrangeDocuments([...byId.keys()], this.order, this.#pinnedSet()).map((id) =>
@@ -597,8 +603,8 @@ export class CamoDocumentTabs extends LitElement {
             const closable = d.closable !== false && !pinned.has(d.id);
             const words = [
               d.title,
-              d.modified === true ? "modified" : "",
-              pinned.has(d.id) ? "pinned" : "",
+              d.modified === true ? this.#say("modified", "modified") : "",
+              pinned.has(d.id) ? this.#say("pinned", "pinned") : "",
             ].filter((w) => w !== "");
             return html`<div
               class="doc"
@@ -648,7 +654,7 @@ export class CamoDocumentTabs extends LitElement {
             class="more"
             part="more"
             type="button"
-            aria-label="All documents"
+            aria-label=${this.#say("allDocuments", "All documents")}
             aria-haspopup="menu"
             @click=${(e: Event): void => this.#list(e.currentTarget as HTMLElement)}
           >
