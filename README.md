@@ -6,9 +6,8 @@ The third platform of [Camouflage](https://github.com/srctool/camouflage), next 
 written in TypeScript with [Lit](https://lit.dev), usable from any framework or plain HTML, from Tauri webviews, and
 with **server rendering**.
 
-> **Status: preview.** All five skins, the components of v0.1, charts and the desktop foundations are built (W0 to
-> W10). Not yet on npm, and not yet at parity with Kotlin and Flutter 0.2.0: see [docs/parity.md](docs/parity.md).
-> Start with [docs/getting-started.md](docs/getting-started.md); the element reference is [docs/api.md](docs/api.md).
+> **Status: 0.2.0 is on npm,** at parity with Kotlin and Flutter `0.2.0` (the smaller differences are in
+> [docs/parity.md](docs/parity.md)). Start with [docs/getting-started.md](docs/getting-started.md); the element reference is [docs/api.md](docs/api.md).
 > More: [server rendering](docs/server-rendering.md), [accessibility](docs/accessibility.md),
 > [skins](docs/skins.md), [publishing](docs/publishing.md). The design notes are in the
 > [contributor docs](https://camouflage-dev.srctool.com).
@@ -104,7 +103,7 @@ package, like `core-v0.2.0`. See
 
 ## License
 
-Apache-2.0.
+Apache-2.0 ([LICENSE](LICENSE)).
 
 ## Storybook
 
@@ -122,7 +121,3 @@ cd apps/storybook && pnpm e2e       # renders every story per skin and scheme, a
 - `apps/ssr-sample`: plain Node server rendering and hydration (`pnpm --filter @srctool/camouflage-ssr-sample start`, :4173).
 - `apps/next-sample`: the same page in the Next.js App Router (`next build`, then `next start`, :4174).
 - `apps/tauri-sample`: the feature probe and the spike scenario in the platform webview (see `docs/browser-baseline.md`).
-
-## Publishing
-
-Packages go to npm under `@srctool` from GitHub Actions with trusted publishing (OIDC, no stored token), on a tag `<package>-v<version>` such as `core-v0.2.0-alpha.1`. Until parity with Kotlin and Dart only `0.x.y-alpha.N` is accepted, and the workflow is a dry run until the release milestone. The tag rules, the one-time npm setup and how to rehearse are in [docs/publishing.md](docs/publishing.md).
