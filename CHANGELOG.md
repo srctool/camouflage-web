@@ -5,7 +5,14 @@ match Kotlin and Flutter: the web library is at parity with their `0.2.0` ([docs
 
 ## [Unreleased]
 
-## [0.2.0]: 2026-12-05 (set the date when it is tagged)
+## [0.2.1]: 2026-12-06
+
+### Fixed
+
+- Every package now ships a README and the Apache-2.0 LICENSE, and names its homepage and issue tracker, so its page on
+  npm is no longer empty. No code changed from 0.2.0.
+
+## [0.2.0]: 2026-12-05
 
 The first release: the same components, themes and skins as Kotlin and Flutter `0.2.0`, as Web Components.
 

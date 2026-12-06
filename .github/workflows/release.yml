@@ -86,7 +86,7 @@ jobs:
           echo "$tarball"
           tar -tf "$tarball" | head -50
 
-      - name: Publish (dry run until W10)
+      - name: Publish (a dry run for a manual run)
         run: |
           tarball="$(ls "$RUNNER_TEMP"/pack/*.tgz)"
           flags=(--access public --tag "${{ steps.release.outputs.dist_tag }}" --provenance)
